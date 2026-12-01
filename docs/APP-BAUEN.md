@@ -46,6 +46,7 @@ Ohne Signatur entsteht eine **Test-APK**: Vor jedem Update muss die alte Version
 Android-Emulator „DBT-Test“ (Pixel 7, Android 15) unter `D:\Programme\Portable\Android` (Java 21, Android-Werkzeuge, Testhandy; nichts auf C:).
 - Einmalig: `tools\Emulator-Einrichten.ps1` (Downloads mit SHA256-Prüfung, Lizenzen bestätigt man selbst). Voraussetzung: SVM im BIOS, „Windows-Hypervisor-Plattform“.
 - Jede neue Version: APK-ZIP aus GitHub Actions nach Downloads, dann `tools\App-im-Emulator.bat`. Bei anderer Signatur wird die alte Version **nur im Emulator** ersetzt (dort nur Testdaten).
+- **Lokal bauen statt GitHub:** `tools\APK-lokal-bauen.bat` baut die Test-APK hier (Node 22, Gradle, alles unter `D:\Programme\Portable\Android`), legt sie als `DBT-Tagebuch-lokal-<version>-<zeit>.apk` nach Downloads und spielt sie in den Emulator. Erster Lauf ~4 Min., danach schneller. Lokale Builds haben eine eigene, gleichbleibende Testsignatur (Daten im Emulator bleiben zwischen lokalen Builds); Wechsel zu einer GitHub-APK ersetzt die App. `-Neu` erzeugt das Android-Projekt neu.
 - Bildschirmfotos per adb sind schwarz, solange „Inhalt schützen“ an ist – das ist gewollt.
 
 ## Einmalig: Signatur-Schlüssel

@@ -81,6 +81,10 @@ Dann auf GitHub unter *Settings → Secrets and variables → Actions → New re
 
 ## Noch offen / später
 
+**Statusleiste (gefunden 01.12.2026 im Emulator, Android 15, v0.1.14)**
+- Seit `adjustMarginsForEdgeToEdge` liegt die App unter der Statusleiste; die Leiste ist hell, ihre weißen Symbole (Uhrzeit, Akku) sind kaum lesbar.
+- Lösung prüfen: dunkle Symbole bei hellem Design (`windowLightStatusBar` bzw. Status-Bar-Plugin), Leistenfarbe = App-Hintergrund, im Dunkelmodus helle Symbole. Im Emulator hell und dunkel prüfen.
+
 **Erledigt 28.11. (APK v0.1.6, auf dem Handy noch zu testen):** PDF über Android-Druckdialog (`native/android/DruckPlugin.java`),
 keine Cloud-Sicherung/Geräte-Übertragung (allowBackup=false + dataExtractionRules), Exportkopie wird aus dem Cache gelöscht,
 neutrale Mitteilung („Tagebuch“), CSP strenger. Datenschutz-Prüfung: `testberichte/8-Datenschutz-Pruefung.md`.

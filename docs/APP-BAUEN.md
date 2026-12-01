@@ -42,6 +42,12 @@ und das Sichern über „Teilen“. Gebaut wird auf **GitHub**, auf dem PC muss 
 Ohne Signatur entsteht eine **Test-APK**: Vor jedem Update muss die alte Version deinstalliert werden, **dabei gehen die Daten verloren**
 (vorher exportieren). Für echte Nutzer deshalb einmalig einen Schlüssel anlegen:
 
+## Testen im Emulator (seit 01.12.2026)
+Android-Emulator „DBT-Test“ (Pixel 7, Android 15) unter `D:\Programme\Portable\Android` (Java 21, Android-Werkzeuge, Testhandy; nichts auf C:).
+- Einmalig: `tools\Emulator-Einrichten.ps1` (Downloads mit SHA256-Prüfung, Lizenzen bestätigt man selbst). Voraussetzung: SVM im BIOS, „Windows-Hypervisor-Plattform“.
+- Jede neue Version: APK-ZIP aus GitHub Actions nach Downloads, dann `tools\App-im-Emulator.bat`. Bei anderer Signatur wird die alte Version **nur im Emulator** ersetzt (dort nur Testdaten).
+- Bildschirmfotos per adb sind schwarz, solange „Inhalt schützen“ an ist – das ist gewollt.
+
 ## Einmalig: Signatur-Schlüssel
 
 Der Schlüssel beweist, dass ein Update von dir kommt. **Geht er verloren, kann niemand mehr Updates installieren.**

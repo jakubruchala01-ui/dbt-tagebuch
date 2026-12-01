@@ -21,6 +21,10 @@ foreach ($d in 'app', 'assets', 'native') {
 }
 Copy-Item "$Projekt\package.json", "$Projekt\capacitor.config.json" $Bau -Force
 Set-Location $Bau
+# Nur lokal: Entwickleroptionen einbauen und WebView-Fernsteuerung (tools\entwickler\js.mjs) erlauben
+Copy-Item "$PSScriptRoot\entwickler\entwickler.js" "$Bau\app\js\entwickler.js" -Force
+$cfg = [IO.File]::ReadAllText("$Bau\capacitor.config.json") -replace '"webContentsDebuggingEnabled": false', '"webContentsDebuggingEnabled": true'
+[IO.File]::WriteAllText("$Bau\capacitor.config.json", $cfg)
 
 # 2. Abhaengigkeiten (nur wenn package.json sich geaendert hat)
 $hash = (Get-FileHash package.json).Hash
@@ -66,10 +70,26 @@ Push-Location android
 Pop-Location
 if ($rc -ne 0) { throw "Gradle-Build fehlgeschlagen (Code $rc)" }
 
-# 6. Nach Downloads (nie ueberschreiben: Zeitstempel im Namen)
-$apk = Join-Path $Downloads ("DBT-Tagebuch-lokal-$name-" + (Get-Date -Format 'yyyyMMdd-HHmm') + '.apk')
-if (Test-Path $apk) { $apk = $apk -replace '\.apk$', ('-' + (Get-Date -Format 'ss') + '.apk') }
+# 6. Eigener Ordner in Downloads mit APK und Patchnotes (nie ueberschreiben: Zeitstempel im Namen)
+$zeit = Get-Date -Format 'yyyy-MM-dd HH-mm'
+$ordner = Join-Path $Downloads "DBT-Tagebuch $name ($zeit)"
+if (Test-Path $ordner) { $ordner += ' ' + (Get-Date -Format 'ss') }
+New-Item -ItemType Directory $ordner | Out-Null
+$apk = Join-Path $ordner "DBT-Tagebuch-$name.apk"
 Copy-Item android\app\build\outputs\apk\debug\app-debug.apk $apk
-Write-Host ("`nFertig in {0:N0} s: {1}" -f ((Get-Date) - $start).TotalSeconds, $apk)
+
+# Patchnotes: Abschnitt der letzten Version aus docs\PATCHNOTES.md, dazu Aenderungen seit diesem Tag
+$tag = (git -C $Projekt describe --tags --abbrev=0 2>$null)
+$alle = [IO.File]::ReadAllText("$Projekt\docs\PATCHNOTES.md")
+$abschnitt = if ($tag -and $alle -match "(?ms)^## $([regex]::Escape($tag))\b.*?(?=^## |\z)") { $Matches[0].Trim() } else { "## $name`n(keine Patchnotes gefunden)" }
+$text = "# DBT-Tagebuch $name`nGebaut: $zeit (lokaler Test-Build mit Entwickleroptionen, Testsignatur)`n`n$abschnitt`n"
+if ($tag -and $name -ne $tag) {
+  $seit = git -C $Projekt log --format='- %s (%h)' "$tag..HEAD"
+  $text += "`n## Seit $tag (noch nicht als Version veroeffentlicht)`n"
+  if ($seit) { $text += ($seit -join "`n") + "`n" }
+  if ($name -like '*-dirty') { $text += "- dazu nicht committete Aenderungen im Arbeitsordner`n" }
+}
+[IO.File]::WriteAllText((Join-Path $ordner 'Patchnotes.md'), $text)
+Write-Host ("`nFertig in {0:N0} s: {1}" -f ((Get-Date) - $start).TotalSeconds, $ordner)
 
 if ($Emulator) { & (Join-Path $PSScriptRoot 'App-im-Emulator.ps1') -Apk $apk }

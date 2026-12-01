@@ -10,7 +10,7 @@ $AppId = 'de.dbttagebuch.app'
 $AvdName = 'DBT-Test'
 
 if (-not $Apk) {
-  $neueste = Get-ChildItem 'D:\Users\NIMGn\Downloads' -File |
+  $neueste = Get-ChildItem 'D:\Users\NIMGn\Downloads' -File -Recurse -Depth 1 |
     Where-Object { $_.Name -like 'DBT-Tagebuch*.apk' -or $_.Name -like 'DBT-Tagebuch-APK*.zip' } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $neueste) { throw 'Keine DBT-Tagebuch-APK in Downloads gefunden. Mit -Apk <Pfad> angeben.' }

@@ -110,6 +110,8 @@ async function init() {
   pdfWoche(0);
   await entsperren();
   await show('woche', { force: true });
+  // Entwickleroptionen gibt es nur in lokal gebauten Test-APKs (tools/APK-lokal-bauen.ps1); sonst fehlt die Datei.
+  if (istNativ()) import('./entwickler.js').then((m) => m.start({ show, nav })).catch(() => {});
   if (!E().hinweisGesehen) await zeigeHinweis();
   if (istNativ()) {
     // Handy-App: Inhalt in der App-Übersicht verbergen, Erinnerungen aktuell halten

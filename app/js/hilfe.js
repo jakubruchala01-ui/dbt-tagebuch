@@ -54,6 +54,8 @@ export function zeigeHinweis() {
         </div>`, { schliessbar: false, klasse: 'tour' });
       box.querySelector('#tour-skip')?.addEventListener('click', fertig);
       box.querySelector('#tour-zurueck')?.addEventListener('click', () => { i -= 1; zeigen(); });
+      // Zurück-Taste des Handys: einen Schritt zurück, auf dem ersten Schritt nichts tun (Einführung nicht schließbar)
+      box.addEventListener('zurueck', (e) => { e.preventDefault(); if (i > 0) { i -= 1; zeigen(); } });
       const ab = Date.now() + 400; // Doppeltipp überspringt keinen Schritt
       box.querySelector('#tour-weiter').addEventListener('click', () => { if (Date.now() < ab) return; if (letzter) fertig(); else { i += 1; zeigen(); } });
       let gewaehlt = false;

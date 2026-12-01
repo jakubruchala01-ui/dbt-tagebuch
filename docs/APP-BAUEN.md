@@ -86,12 +86,10 @@ Dann auf GitHub unter *Settings → Secrets and variables → Actions → New re
 - Lösung prüfen: dunkle Symbole bei hellem Design (`windowLightStatusBar` bzw. Status-Bar-Plugin), Leistenfarbe = App-Hintergrund, im Dunkelmodus helle Symbole. Im Emulator hell und dunkel prüfen.
 
 **Funde Persona-Tests im Emulator (01.12.2026, Details: testberichte/12-Emulator-Personas.md)**
-- Zurück-Taste des Handys tut nichts (keine eigene Behandlung): Fenster schließen, Schritt zurück, sonst zur Woche, dort App verlassen.
-- Bildschirmschutz während der Einführung immer an (`bildschirmSchutz()` erst nach `zeigeHinweis()` in app.js).
-- Text „Mehr → Vorlage“ (woche.js, karte.js) → „Mehr → Karte anpassen“.
-- Durchscheinende Leisten: „Karte abschließen“, untere Navigation, Kopfzeile.
-- Krisenhinweis: „Suizidgedanken war hoch“ (Grammatik), zu lang, Knöpfe knapp an der Gestenleiste.
-- Fachbegriffe für Einsteiger erklären (Diary-Card, Problemverhalten, TIPP, Neue Wege, „Misery“); „Mit der Therapie klären“ + rotes i wirkt wie Fehler, i-Symbol zu klein; i-Text in fester Box abgeschnitten.
+- Erledigt in v0.1.15: Zurück-Taste, Schutz schon während der Einführung, Textverweis „Mehr → Karte anpassen“, deckende Leisten, Grammatik im Hinweis bei hohen Werten.
+- Krisenhinweis: zu lang, Knöpfe knapp an der Gestenleiste.
+- Fachbegriffe für Einsteiger erklären (Diary-Card, Problemverhalten, TIPP, Neue Wege, „Misery“); i-Symbol zu klein; i-Text in fester Box abgeschnitten.
+- „Mit der Therapie klären“ + rotes i: nur vorübergehend für Jakub, wird entfernt, nicht für spätere Nutzer – kein Fehler.
 - Kleinkram: „Erledigt für heute“ vs. Entwurf nach Schnell-Karte, Umbrüche („PDF dieser Woche“, „Karte abschließen“, „Öffnen“), Ketten-„Weiter“ springt, „· ca. 30 Sekunden“.
 
 **Erledigt 28.11. (APK v0.1.6, auf dem Handy noch zu testen):** PDF über Android-Druckdialog (`native/android/DruckPlugin.java`),

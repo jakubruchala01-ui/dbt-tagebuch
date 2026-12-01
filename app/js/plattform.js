@@ -102,6 +102,15 @@ export function beiMitteilungAntippen(fn) {
   plugin('LocalNotifications')?.addListener?.('localNotificationActionPerformed', () => fn());
 }
 
+/** Zurück-Taste des Handys (nur App). Mit eigenem Listener schließt Android die App nicht mehr von selbst. */
+export function beiZurueckTaste(fn) {
+  plugin('App')?.addListener?.('backButton', () => fn());
+}
+/** App in den Hintergrund schicken (wie die Home-Taste), statt sie zu beenden. */
+export function appMinimieren() {
+  plugin('App')?.minimizeApp?.();
+}
+
 /** App kommt wieder in den Vordergrund (nur App) */
 export function beiRueckkehr(fn) {
   plugin('App')?.addListener?.('appStateChange', ({ isActive }) => { if (isActive) fn(); });

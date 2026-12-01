@@ -47,7 +47,7 @@ function rueckmeldung(values) {
   setTimeout(() => {
     openModal(`
       <h2>Heute war viel los.</h2>
-      <p>${hoch.map((f) => esc(feldTitel(f))).join(', ')} ${hoch.length > 1 ? 'waren' : 'war'} hoch. Das ist kein Fehler – nur ein Hinweis, gut für dich zu sorgen.</p>
+      ${hoch.length ? `<p>Hoch waren heute: <strong>${hoch.map((f) => esc(feldTitel(f))).join(', ')}</strong>. Das ist kein Fehler – nur ein Hinweis, gut für dich zu sorgen.</p>` : ''}
       ${krise ? `<p>Bei starken Suizidgedanken: <strong>Ruf an, wenn du in Gefahr bist.</strong></p>${KRISEN_HTML}` : ''}
       <p>Magst du jetzt einen Skill ausprobieren?</p>
       ${uebungenKompakt()}
@@ -77,7 +77,7 @@ export async function zeigeSchnellkarte(datum = todayISO()) {
   const kopf = `<h2>${icon('blitz', 20)} Schnell-Karte <small class="meta">· ${nachtrag ? `für ${esc(WOCHENTAGE[wochentag(datum)])}, ${datumKurz(datum)}` : 'ca. 30 Sekunden'}</small></h2>
     <p class="meta">${nachtrag ? 'Nachtragen, so gut du dich erinnerst. Ungefähr reicht.' : 'Nur das Nötigste für heute. Skills und den Rest kannst du später in der Karte ergänzen.'}</p>`;
   if (!felder.length) {
-    openModal(`${kopf}<p>Noch keine Felder gewählt. Unter Mehr → Vorlage kannst du Felder für die Schnell-Karte markieren.</p>
+    openModal(`${kopf}<p>Noch keine Felder gewählt. Unter Mehr → Karte anpassen kannst du Felder für die Schnell-Karte markieren.</p>
       <div class="actions dialog-knoepfe"><button class="ghost" data-modal-zu>Abbrechen</button></div>`, { klasse: 'schnell' });
     return;
   }
@@ -139,6 +139,8 @@ export async function zeigeSchnellkarte(datum = todayISO()) {
     weiterBeschriften(b.dataset.sf);
   });
   box.querySelector('#sk-zurueck').onclick = () => gehe(i - 1);
+  // Zurück-Taste des Handys: einen Schritt zurück; auf der ersten Frage schließt sie das Fenster (Werte noch nicht gespeichert)
+  box.addEventListener('zurueck', (e) => { if (i > 0) { e.preventDefault(); gehe(i - 1); } });
   box.querySelector('#sk-weiter').onclick = () => { if (Date.now() >= gesperrtBis) gehe(i + 1); };
   // Wischen (nur Zusatz zu den Knöpfen): deutlich waagerecht, mindestens 60 px
   const flaeche = box.querySelector('.sk-schritt');

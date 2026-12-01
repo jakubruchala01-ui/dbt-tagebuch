@@ -6,7 +6,7 @@ import { esc, toast, closeModal, icon } from './ui.js';
 import { sperren } from './sicherheit.js';
 import { wendeDesignAn } from './design.js';
 import { starteUebung } from './uebungen.js';
-import { istNativ, beiMitteilungAntippen, beiRueckkehr, bildschirmSchutz } from './plattform.js';
+import { istNativ, beiMitteilungAntippen, beiRueckkehr, bildschirmSchutz, beiZurueckTaste, appMinimieren } from './plattform.js';
 import { $main, E, state, saveConfig, ketten, nav, aufKlick } from './kern.js';
 import { erinnerungenAktualisieren } from './erinnerung.js';
 import { zeigeNotfall, speichereNotfallplan } from './notfall.js';
@@ -97,6 +97,27 @@ document.addEventListener('visibilitychange', async () => {
   verstecktSeit = null;
 });
 
+// ---------- Zurück-Taste (nur Handy-App) ----------
+// Reihenfolge: Sperre bleibt · Fenster: erst ein Schritt zurück (Schnell-Karte, Einführung), sonst schließen ·
+// Kette: Schritt zurück, dann Liste · Unterseite → übergeordnete Seite · Woche → App in den Hintergrund.
+async function zurueckTaste() {
+  if (!document.getElementById('sperre').hidden) return;
+  const m = document.getElementById('modal');
+  if (!m.hidden) {
+    const ev = new CustomEvent('zurueck', { cancelable: true });
+    m.querySelector('.modal-box')?.dispatchEvent(ev);
+    if (!ev.defaultPrevented && m.querySelector('.modal-zu')) closeModal();
+    return;
+  }
+  if (state.view === 'ketten') {
+    const schritt = $main.querySelector('button.ghost[data-act="k-schritt"]:not([disabled])');
+    const liste = $main.querySelector('[data-act="k-zurueck"]');
+    if (schritt || liste) { (schritt ?? liste).click(); return; }
+  }
+  if (state.view !== 'woche') return show(NAV_VON[state.view] ?? 'woche');
+  appMinimieren();
+}
+
 // ---------- Start ----------
 async function init() {
   state.config = await db.getConfig();
@@ -106,6 +127,11 @@ async function init() {
   }
   await vervollstaendigeConfig();
   wendeDesignAn(E().design);
+  if (istNativ()) {
+    // Schon vor PIN und Einführung: Schalter „Inhalt schützen“ anwenden (sonst gilt bis dahin der Plugin-Standard „an“)
+    bildschirmSchutz(E().inhaltSchuetzen !== false);
+    beiZurueckTaste(zurueckTaste);
+  }
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => wendeDesignAn(E().design));
   pdfWoche(0);
   await entsperren();
@@ -114,8 +140,7 @@ async function init() {
   if (istNativ()) import('./entwickler.js').then((m) => m.start({ show, nav })).catch(() => {});
   if (!E().hinweisGesehen) await zeigeHinweis();
   if (istNativ()) {
-    // Handy-App: Inhalt in der App-Übersicht verbergen, Erinnerungen aktuell halten
-    bildschirmSchutz(E().inhaltSchuetzen !== false);
+    // Handy-App: Erinnerungen aktuell halten
     beiMitteilungAntippen(() => { state.date = todayISO(); show('heute'); });
     beiRueckkehr(() => erinnerungenAktualisieren());
     erinnerungenAktualisieren();

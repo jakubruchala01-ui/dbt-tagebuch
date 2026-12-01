@@ -202,7 +202,7 @@ export async function renderWoche() {
           <li><b>Alles speichert automatisch</b> und bleibt nur auf diesem Gerät.</li>
           <li><b>Lücken sind okay.</b> Es gibt keine Serien und kein „verpasst“.</li>
         </ul>
-        <p class="meta">Die Vorlage (Mehr → Vorlage) kannst du jederzeit mit deiner Therapie anpassen. Hilfe in der Krise findest du immer oben über ♥.</p>
+        <p class="meta">Deine Karte (Mehr → Karte anpassen) kannst du jederzeit mit deiner Therapie anpassen. Hilfe in der Krise findest du immer oben über ♥.</p>
       </div>` : ''}
     ${istAktuell && sicherungFaellig ? `
       <div class="sicherung-hinweis">

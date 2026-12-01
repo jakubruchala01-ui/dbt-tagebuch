@@ -189,7 +189,7 @@ export async function start(c = {}) {
   knopf.addEventListener('click', panel);
   document.body.append(knopf);
   const css = document.createElement('style');
-  css.textContent = `#dev-knopf{position:fixed;left:6px;bottom:calc(var(--nav-h,64px) + 8px);z-index:50;min-height:32px;padding:4px 10px;border-radius:12px;
+  css.textContent = `#dev-knopf{position:fixed;left:6px;bottom:calc(var(--nav-h,64px) + 84px);z-index:50;min-height:32px;padding:4px 10px;border-radius:12px;
     border:1px dashed #b06;background:#fff3f8;color:#900;font:700 .75rem system-ui;opacity:.85}
     .dev-liste{display:grid;gap:8px}.dev-liste>button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:52px}
     .dev-liste small{color:var(--leise);font-weight:400}.dev-datum{display:grid;gap:6px;padding:8px 0}.dev-datum div{display:flex;gap:6px}.dev-datum button{flex:1;min-height:44px}`;

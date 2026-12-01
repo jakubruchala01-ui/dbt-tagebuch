@@ -2,6 +2,14 @@
 
 Neueste Version oben. Das Build-Skript legt den passenden Abschnitt als `Patchnotes.md` neben die APK.
 
+## v0.1.15 (01.12.2026)
+Funde der Persona-Tests im Emulator (Jonas, Mira):
+- Zurück-Taste des Handys funktioniert: schließt Fenster, geht in Schnell-Karte, Einführung und Verhaltenskette einen Schritt zurück, auf Unterseiten zur übergeordneten Seite, auf der Woche in den Hintergrund. Bei PIN-Sperre passiert nichts.
+- „Inhalt schützen“ gilt jetzt sofort beim Start, auch während der Einführung (vorher dort immer an).
+- Hinweis bei hohen Werten: „Hoch waren heute: …“ statt „Suizidgedanken war hoch“.
+- Textverweis korrigiert: „Mehr → Karte anpassen“ statt „Mehr → Vorlage“.
+- Kopfzeile, untere Leiste und „Karte abschließen“ sind deckend, nichts scheint mehr durch; „Karte abschließen“ bricht nicht mehr um.
+
 ## v0.1.14 (01.12.2026)
 - Neu für Tests: Entwickleroptionen in lokal gebauten Test-APKs (Knopf „DEV“ unten links). Nicht in der Web-Version und nicht in GitHub-APKs:
   Testdaten laden · Zurücksetzen wie frisch installiert · Einführung erneut · Heute vortäuschen (±1/±7 Tage) · Erinnerung in 10 s · Zustand ins Protokoll · Fehlerprotokoll.

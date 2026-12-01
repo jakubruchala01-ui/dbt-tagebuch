@@ -76,9 +76,12 @@ Push-Location android
 Pop-Location
 if ($rc -ne 0) { throw "Gradle-Build fehlgeschlagen (Code $rc)" }
 
-# 6. Eigener Ordner in Downloads mit APK und Patchnotes (nie ueberschreiben: Zeitstempel im Namen)
+# 6. Eigener Ordner mit APK und Patchnotes (nie ueberschreiben: Zeitstempel im Namen).
+#    Fertige Versionen (Name = Tag) nach Downloads, Zwischenstaende nach build\zwischenstaende (haelt Downloads sauber).
 $zeit = Get-Date -Format 'yyyy-MM-dd HH-mm'
-$ordner = Join-Path $Downloads "DBT-Tagebuch $name ($zeit)"
+$ablage = if ($name -match '^v\d+\.\d+\.\d+$') { $Downloads } else { "$EmuZiel\build\zwischenstaende" }
+New-Item -ItemType Directory -Force $ablage | Out-Null
+$ordner = Join-Path $ablage "DBT-Tagebuch $name ($zeit)"
 if (Test-Path $ordner) { $ordner += ' ' + (Get-Date -Format 'ss') }
 New-Item -ItemType Directory $ordner | Out-Null
 $apk = Join-Path $ordner "DBT-Tagebuch-$name.apk"

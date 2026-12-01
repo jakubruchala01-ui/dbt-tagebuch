@@ -992,3 +992,9 @@ details.skill-modul[open] > summary::after { transform: rotate(-135deg); }
 
 /* Android: ♥ und andere Zeichen als Schrift, nicht als buntes Emoji */
 body { font-variant-emoji: text; }
+
+/* Persona-Tests 01.12. (Emulator): Leisten deckend – durchscheinender Text war unruhig und schwer lesbar */
+header { background: var(--bg); }
+@media (max-width: 640px) { nav { background: var(--karte); } }
+.actions.sticky { background: var(--bg2); }
+.actions.sticky button { white-space: nowrap; }

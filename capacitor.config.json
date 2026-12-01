@@ -5,6 +5,7 @@
   "backgroundColor": "#4F7A6A",
   "android": {
     "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto",
     "webContentsDebuggingEnabled": false
   },
   "plugins": {

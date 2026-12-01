@@ -989,3 +989,6 @@ details.skill-modul > summary { display: flex; align-items: center; gap: 8px; mi
 details.skill-modul > summary::-webkit-details-marker { display: none; }
 details.skill-modul > summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--leise); border-bottom: 2px solid var(--leise); transform: rotate(45deg); transition: transform .15s; flex: none; }
 details.skill-modul[open] > summary::after { transform: rotate(-135deg); }
+
+/* Android: ♥ und andere Zeichen als Schrift, nicht als buntes Emoji */
+body { font-variant-emoji: text; }

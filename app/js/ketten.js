@@ -3,7 +3,7 @@
 import * as db from './db.js';
 import { clone, newId, todayISO, formatDate } from './model.js';
 import { MODULE } from './defaults.js';
-import { esc, groupBy, toast, icon } from './ui.js';
+import { esc, groupBy, toast, icon, datumWahl } from './ui.js';
 
 export const GLIED_ARTEN = {
   ereignis: 'Ereignis',
@@ -126,7 +126,7 @@ export function kettenModul({ $main, state }) {
     if (s.ueberblick) {
       inhalt += `<label class="field"><span class="fname">Titel</span><span class="hint">Kurz, damit du sie wiederfindest</span>
           <input data-k="titel" value="${esc(k.titel)}" placeholder="z. B. Streit am Abend"></label>
-        <label class="field"><span class="fname">Datum</span><input type="date" data-k="date" value="${k.date}" max="${todayISO()}"></label>`;
+        <label class="field"><span class="fname">Datum</span>${datumWahl(k.date, `data-k="date" max="${todayISO()}"`)}</label>`;
     }
     inhalt += (s.felder ?? []).map(feldHtml).join('');
     if (s.glieder) {

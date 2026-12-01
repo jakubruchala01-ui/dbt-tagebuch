@@ -87,6 +87,15 @@ export function fieldInput(f) {
   const label = `<span class="fname">${esc(f.name)}${f.hidden ? ' <em>(ausgeblendet)</em>' : ''} ${infoKnopf(f)}</span>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}`;
   const clear = `<button type="button" class="clear" data-act="clear" data-field="${f.id}" title="Leeren" aria-label="Leeren">×</button>`;
 
+  if (f.type === 'scale' && Math.round((f.max - f.min) / f.step) <= 10) {
+    // Eine Reihe Zahlen wie auf der Papierkarte: ein Tipp setzt den Wert, nochmal tippen = wieder offen
+    const opts = [];
+    for (let x = f.min; x <= f.max + 1e-9; x = +(x + f.step).toFixed(4)) opts.push(x);
+    return `<div class="field wertfeld" data-scale="${f.id}">
+      <div class="stepkopf"><div>${label}</div>${stufenVon(f) ? `<span class="skalentext" aria-live="polite">${esc(stufenText(f, v))}</span>` : ''}</div>
+      <div class="wert-chips" role="radiogroup" aria-label="${esc(f.name)}">${opts.map((o) => `<button type="button" role="radio" data-act="wert" data-field="${f.id}" data-value="${o}" aria-checked="${v === o}" class="${v === o ? 'on' : ''}">${String(o).replace('.', ',')}</button>`).join('')}</div>
+    </div>`;
+  }
   if (f.type === 'scale') {
     const steps = Math.round((f.max - f.min) / f.step);
     const opts = Array.from({ length: steps }, (_, i) => +(f.min + (i + 1) * f.step).toFixed(4));
@@ -147,7 +156,11 @@ export function updStepper(id) {
   const box = $main.querySelector(`[data-scale="${id}"]`);
   if (!box) return;
   const v = state.entry.values[id];
+  box.querySelectorAll('.wert-chips button').forEach((b) => { const an = hasValue(v) && +b.dataset.value === v; b.classList.toggle('on', an); b.setAttribute('aria-checked', an); });
+  const st0 = box.querySelector('.skalentext');
+  if (st0) st0.textContent = stufenText(feldNach(id), v);
   const out = box.querySelector('.stepwert');
+  if (!out) return;
   out.textContent = hasValue(v) ? v : 'Offen';
   out.classList.toggle('offen', !hasValue(v));
   const sb = box.querySelector('[role=spinbutton]');

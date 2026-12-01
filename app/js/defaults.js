@@ -195,7 +195,7 @@ export const FELD_INFO = {
     klaeren: true,
   },
   f_suizid: {
-    text: 'Wie stark und wie häufig waren Gedanken ans Sterben oder an Suizid da? 0 = keine, mittlere Werte = da, aber mit Abstand, 5 = nicht mehr steuerbar.\nEhrlich eintragen hilft der Therapie. Die Karte ist aber kein Krisenwerkzeug: Bei hohen Werten gilt dein Notfallplan (♥ oben rechts, Telefonseelsorge 0800 111 0 111, Notruf 112).',
+    text: 'Wie stark und wie häufig waren Gedanken ans Sterben oder an Suizid da? 0 = keine, mittlere Werte = da, aber mit Abstand, 5 = nicht mehr steuerbar.\nEhrlich eintragen hilft der Therapie. Die Karte ist aber kein Krisenwerkzeug: Bei hohen Werten gilt dein Notfallplan (♥ Hilfe, Telefonseelsorge 0800 111 0 111, Notruf 112).',
     klaeren: true,
   },
   f_schlaf_erholsam: {

@@ -61,8 +61,12 @@ if (-not $name) { $name = 'lokal' }
 # Haben sich seit dem letzten Tag nur Doku/Skripte geaendert (nicht die App), heisst der Build wie der Tag
 $letzter = (git -C $Projekt describe --tags --abbrev=0 2>$null)
 if ($letzter -and $name -ne $letzter) {
-  git -C $Projekt diff --quiet $letzter -- app native package.json capacitor.config.json tools/entwickler
-  if ($LASTEXITCODE -eq 0) { $name = $letzter }
+  # Zeilenende-Warnungen von git (stderr) duerfen den Bau nicht abbrechen
+  $ErrorActionPreference = 'Continue'
+  git -C $Projekt -c core.safecrlf=false diff --quiet $letzter -- app native package.json capacitor.config.json tools/entwickler 2>$null
+  $gleich = $LASTEXITCODE -eq 0
+  $ErrorActionPreference = 'Stop'
+  if ($gleich) { $name = $letzter }
 }
 $code = [int](((Get-Date) - [datetime]'2026-01-01').TotalMinutes)
 $g = "$Bau\android\app\build.gradle"

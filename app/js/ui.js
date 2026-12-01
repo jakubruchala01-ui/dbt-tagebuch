@@ -1,5 +1,11 @@
 // Kleine gemeinsame Helfer für die Oberfläche.
-import { shiftDate } from './model.js';
+import { shiftDate, formatDate } from './model.js';
+
+/** Datumsfeld, das immer deutsch beschriftet ist (das Android-Feld zeigt sonst z. B. 11/29/2026). Antippen öffnet die Datumsauswahl. */
+export const datumWahl = (iso, attrs = '') => `<span class="datumwahl"><span class="datum-text" aria-hidden="true">${iso ? formatDate(iso) : '–'}</span><input type="date" value="${iso ?? ''}" ${attrs}></span>`;
+const datumText = (e) => { const t = e.target; if (t.matches?.('.datumwahl input')) t.previousElementSibling.textContent = t.value ? formatDate(t.value) : '–'; };
+document.addEventListener('input', datumText, true);
+document.addEventListener('change', datumText, true);
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmtTime = (iso) => new Date(iso).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });

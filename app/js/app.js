@@ -24,14 +24,14 @@ const views = {
   woche: renderWoche, heute: renderHeute, ketten: () => ketten.render(), verlauf: renderVerlauf, pdf: renderPdf,
   mehr: renderMehr, vorlage: renderVorlage, skills: renderSkills, daten: renderDaten, datenschutz: renderDatenschutz,
 };
-const NAV_VON = { vorlage: 'mehr', skills: 'mehr', daten: 'mehr', datenschutz: 'mehr' };
+// Vier Reiter (Heute · Verlauf · Ketten · Mehr): Tageskarte gehört zu Heute, Bericht zum Verlauf
+const NAV_VON = { heute: 'woche', pdf: 'verlauf', vorlage: 'mehr', skills: 'mehr', daten: 'mehr', datenschutz: 'mehr' };
 
 async function show(view, { force = false } = {}) {
   if (!force && !(await leaveOk())) return;
   if (view === 'ketten' && state.view !== 'ketten' && !force) ketten.zurListe();
   state.view = view;
   if (view === 'vorlage') state.draftFields = clone(state.config.fields);
-  document.body.classList.toggle('breit', view === 'verlauf');
   const navView = NAV_VON[view] ?? view;
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === navView));
   await views[view]();

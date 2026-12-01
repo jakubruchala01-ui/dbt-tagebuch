@@ -2,7 +2,7 @@
 import * as db from './db.js';
 import { clone, todayISO, shiftDate, formatDate, currentVersion, hasValue, fieldsForEntry, cleanEntry } from './model.js';
 import { kategorie } from './defaults.js';
-import { esc, datumKurz, groupBy, toast, WOCHENTAGE, wochentag, openModal, closeModal, icon } from './ui.js';
+import { esc, datumKurz, groupBy, toast, WOCHENTAGE, wochentag, openModal, closeModal, icon, datumWahl } from './ui.js';
 import { $main, E, state, saveConfig, ketten, feldTitel, nav, aufKlick, aufSenden, feldNach, kurzFilter, ton } from './kern.js';
 import { erinnerungenAktualisieren } from './erinnerung.js';
 import { suizidHoch, KRISEN_HTML, uebungenKompakt } from './notfall.js';
@@ -74,7 +74,7 @@ export async function zeigeSchnellkarte(datum = todayISO()) {
     for (let x = f.min; x <= f.max + 1e-9; x = +(x + f.step).toFixed(4)) opts.push(x);
     return opts.map((o) => knopf(o, o)).join('');
   };
-  const kopf = `<h2>${icon('blitz', 20)} Schnell-Karte <small class="meta">· ${nachtrag ? `für ${esc(WOCHENTAGE[wochentag(datum)])}, ${datumKurz(datum)}` : 'ca. 30 Sekunden'}</small></h2>
+  const kopf = `<h2>${icon('blitz', 20)} Schnell-Karte <small class="meta">· ${nachtrag ? `für ${esc(WOCHENTAGE[wochentag(datum)])}, ${datumKurz(datum)}` : 'etwa 30 Sekunden'}</small></h2>
     <p class="meta">${nachtrag ? 'Nachtragen, so gut du dich erinnerst. Ungefähr reicht.' : 'Nur das Nötigste für heute. Skills und den Rest kannst du später in der Karte ergänzen.'}</p>`;
   if (!felder.length) {
     openModal(`${kopf}<p>Noch keine Felder gewählt. Unter Mehr → Karte anpassen kannst du Felder für die Schnell-Karte markieren.</p>
@@ -84,7 +84,9 @@ export async function zeigeSchnellkarte(datum = todayISO()) {
 
   // Eine Frage pro Bildschirm; der letzte Schritt zeigt eine kurze Übersicht. Speichern geht jederzeit.
   const n = felder.length;
-  let i = 0;
+  // Beginnt bei der ersten noch offenen Frage (z. B. nach der Frage auf der Startseite); alles beantwortet → Übersicht
+  const offen = felder.findIndex((f) => !hasValue(werte[f.id]));
+  let i = stored ? (offen < 0 ? n : offen) : 0;
   const box = openModal(`${kopf}
     <div class="sk-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="1" aria-valuemax="${n + 1}"><span></span></div>
     <p class="sk-zaehler meta" aria-live="polite"></p>
@@ -216,7 +218,7 @@ export async function renderHeute() {
   $main.innerHTML = `
     <div class="datebar">
       <button data-act="day" data-delta="-1" aria-label="Vortag">${icon('links')}</button>
-      <input type="date" id="datum" value="${state.date}" max="${todayISO()}" aria-label="Datum der Karte">
+      ${datumWahl(state.date, `id="datum" max="${todayISO()}" aria-label="Datum der Karte"`)}
       <button data-act="day" data-delta="1" aria-label="Folgetag" ${isToday ? 'disabled' : ''}>${icon('rechts')}</button>
       ${isToday ? '' : '<button data-act="today" class="ghost">Heute</button>'}
     </div>
@@ -286,6 +288,12 @@ aufKlick({
   info: (el) => zeigeInfo(el.dataset.field, infoKnoepfeAktualisieren),
   step: (el) => schritt(el.dataset.field, +el.dataset.delta),
   seg: (el) => schritt(el.dataset.field, 0, +el.dataset.value),
+  wert: (el) => {
+    const id = el.dataset.field;
+    const w = +el.dataset.value;
+    setValue(id, state.entry.values[id] === w ? null : w);
+    updStepper(id);
+  },
   wahl: (el) => {
     const id = el.dataset.field;
     const f = feldNach(id);

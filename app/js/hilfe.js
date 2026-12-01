@@ -12,7 +12,7 @@ export function zeigeHinweis() {
     () => `<h2>Willkommen</h2>
       <p>Dieses Tagebuch hilft dir, dich selbst zu beobachten und deine Therapie vorzubereiten. Es stellt keine Diagnose und ersetzt keine Therapie.</p>
       <p><strong>In einer Krise</strong> oder wenn du daran denkst, dir etwas anzutun: Notruf <strong>112</strong> oder Telefonseelsorge <strong>0800 111 0 111</strong>
-      (kostenlos, rund um die Uhr). Hilfe findest du jederzeit über das <strong>♥</strong> – oben in der App und in jedem Fenster.</p>`,
+      (kostenlos, rund um die Uhr). Hilfe findest du jederzeit über <strong>♥ Hilfe</strong> – unten rechts und in jedem Fenster.</p>`,
     () => `<h2>Deine Daten gehören dir</h2>
       <p><strong>Deine Einträge bleiben nur auf diesem Gerät.</strong> Niemand sonst kann sie sehen – auch nicht die Entwickler, die Klinik oder eine andere Stelle.
       Es gibt keine Kopie im Internet.</p>
@@ -28,10 +28,10 @@ export function zeigeHinweis() {
   ].filter((_, k) => k !== 2 || ersterStart).concat([
     () => `<h2>So findest du dich zurecht</h2>
       <ul class="tour-liste">
-        <li><b>Woche</b> – dein Überblick. Die <b>Schnell-Karte</b> dauert etwa 30 Sekunden.</li>
-        <li><b>Karte</b> – der ganze Tag, wenn du mehr Zeit hast. Alles speichert sich von selbst.</li>
+        <li><b>Heute</b> – eine Frage, ein Tipp reicht. Mehr geht mit der <b>Schnell-Karte</b> (etwa 30 Sekunden) oder der ganzen Tageskarte.</li>
+        <li><b>Verlauf</b> – deine Woche wie auf der Papierkarte, und der Bericht für die Therapie.</li>
         <li><b>?</b> oben – erklärt die Seite, auf der du gerade bist.</li>
-        <li><b>♥</b> oben – Hilfe in der Krise, immer erreichbar.</li>
+        <li><b>♥ Hilfe</b> – Hilfe in der Krise, immer erreichbar.</li>
       </ul>`,
   ]);
   let i = 0;
@@ -80,18 +80,19 @@ export function zeigeHinweis() {
 
 // ---------- ?-Hilfe je Seite ----------
 const HILFE = {
-  woche: ['Deine Woche', 'Hier siehst du auf einen Blick, an welchen Tagen du eine Karte ausgefüllt hast. Tippe auf einen Tag, um ihn zu öffnen oder nachzutragen.',
-    'Die Kacheln zeigen, wie es dir im Schnitt ging. Lücken sind okay – du kannst jederzeit weitermachen.'],
+  woche: ['Heute', 'Oben steht eine Frage. Ein Tipp reicht und wird sofort gespeichert; nochmal tippen nimmt ihn zurück.',
+    'Mehr Zeit? Schnell-Karte (etwa 30 Sekunden) oder die ganze Tageskarte. Darunter deine Woche: Tag antippen öffnet ihn. Lücken sind okay.'],
   heute: ['Deine Tageskarte', 'Fülle aus, was heute wichtig war. Nichts ist Pflicht – „Offen“ heißt einfach: noch kein Wert.',
     'Die Zahlen 0–5 bedeuten von „gar nicht“ bis „sehr stark“; bei Drängen und Skills steht ein Wort dabei. Mit − und + oder dem Balken stellst du den Wert ein.',
     'Bei „Dränge & Verhalten“ tippst du nur an, was heute da war. Bei Skills tippst du die genutzten an und wählst darunter, wie gut sie geholfen haben.',
     'Alles speichert sich von selbst. Wenig Zeit? Die Schnell-Karte auf der Startseite dauert etwa 30 Sekunden.'],
   ketten: ['Verhaltensketten', 'Eine Kette hilft zu verstehen, wie es zu einem Problemverhalten kam: Auslöser, Gedanken, Gefühle, Handlung, Folgen.',
     'Du musst nicht alles auf einmal ausfüllen. Besprich die Kette am besten in deiner nächsten Stunde.'],
-  verlauf: ['Verlauf', 'Alle Karten als Tabelle. So siehst du, wie sich Werte über Wochen verändern. Ändern kannst du hier nichts – dafür den Tag in der Karte öffnen.'],
+  verlauf: ['Verlauf', 'Eine Woche wie auf der Papierkarte: Zeilen sind deine Felder, Spalten die Tage. Je kräftiger die Farbe, desto höher der Wert.',
+    'Mit den Pfeilen blätterst du zu früheren Wochen. Tag oben antippen öffnet die Karte. Oben: Bericht für die Therapie als PDF.'],
   pdf: ['Bericht', 'Erstellt eine übersichtliche Diary Card für deine Therapiestunde. Wähle den Zeitraum und was hinein soll.',
     'Zeige den Bericht in der Stunde oder drucke ihn aus. Bitte nicht per Messenger, Mail oder Cloud verschicken – er enthält Gesundheitsdaten.'],
-  mehr: ['Mehr', 'Hier findest du alles Weitere: Verlauf, Karte anpassen, Skills, Einstellungen und Datenschutz.'],
+  mehr: ['Mehr', 'Hier findest du alles Weitere: Bericht, Karte anpassen, Skills, Einstellungen und Datenschutz.'],
   vorlage: ['Karte anpassen', 'Hier legst du fest, was auf deiner Tageskarte steht. Am einfachsten: oben eine fertige Zusammenstellung wählen.',
     'Anpassen lohnt sich, wenn du etwas Bestimmtes beobachten willst – z. B. einen neuen Drang, den deine Therapeutin mit dir anschauen möchte.',
     'Nichts geht verloren: Ausgeblendetes verschwindet nur von der Karte, alte Einträge bleiben vollständig. Änderungen gelten nach „Speichern“.'],
@@ -103,6 +104,6 @@ const HILFE = {
 export function zeigeHilfe() {
   const [titel, ...absaetze] = HILFE[state.view] ?? HILFE.woche;
   openModal(`<h2>${esc(titel)}</h2>${absaetze.map((a) => `<p>${esc(a)}</p>`).join('')}
-    <p class="meta">In einer Krise: das ♥ oben. Einführung wiederholen: Mehr → Einstellungen &amp; Daten.</p>
+    <p class="meta">In einer Krise: ♥ Hilfe. Einführung wiederholen: Mehr → Einstellungen &amp; Daten.</p>
     <div class="actions"><button class="primary" data-modal-zu>Okay</button></div>`, { klasse: 'hilfe' });
 }

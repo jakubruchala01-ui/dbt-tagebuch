@@ -33,25 +33,47 @@ export function zeigeNotfall({ gesperrt = false } = {}) {
   const privat = !gesperrt || E().sperreKontakte !== false;
   const notSkills = privat ? state.config.skills.filter((s) => s.notfall && !s.hidden) : [];
   const kontakte = privat ? E().notfallKontakte ?? [] : [];
-  openModal(`
-    <h2>♥ Hilfe in der Krise</h2>
-    <p>Wenn du in Gefahr bist oder daran denkst, dir etwas anzutun: <strong>Ruf jetzt an.</strong></p>
-    <div class="notfallnummern">
-      <a class="notruf" href="tel:112"><b>112</b><small>Notruf (Rettungsdienst)</small></a>
+  const plan = privat ? E().notfallPlan : '';
+  const beratung = `
+    <a href="tel:08001110111"><b>0800 111 0 111</b><small>Telefonseelsorge – kostenlos, rund um die Uhr</small></a>
+    <a href="tel:08001110222"><b>0800 111 0 222</b><small>Telefonseelsorge – zweite Leitung</small></a>`;
+  const kontakteHtmlKurz = kontakte.map((k) => `
+    <a href="tel:${telHref(k.nummer)}"><b>${esc(k.name)}</b><small>${esc(k.nummer)}${k.info ? ` · ${esc(k.info)}` : ''}</small></a>`).join('');
+  const wahl = (id, titel, text) => `<button type="button" class="krise-${id}" data-krise="${id}"><b>${titel}</b><small>${text}</small></button>`;
+  const teil = (id, titel, inhalt) => `<section class="krise-teil" data-teil="${id}" hidden>
+    <button type="button" class="ghost klein krise-zurueck" data-krise="">${icon('links', 16)} Andere Wahl</button>
+    <h3>${titel}</h3>${inhalt}</section>`;
+  // Erst eine Frage mit wenigen großen Antworten (Patienten-Feedback 01.12.): weniger lesen, eine Entscheidung.
+  // 112 bleibt immer sichtbar.
+  const box = openModal(`
+    <h2>${icon('herz', 20)} Hilfe</h2>
+    <div class="krise-start">
+      <p class="krise-frage">Was brauchst du gerade?<small>Du musst nichts erklären. Tipp auf eins.</small></p>
+      <div class="krise-wahl">
+        ${plan ? wahl('plan', 'Mein Notfallplan', 'was ich mir vorgenommen habe') : ''}
+        ${wahl('gefahr', 'Ich bin in Gefahr', 'Notruf und Telefonseelsorge')}
+        ${wahl('reden', 'Mit jemandem sprechen', kontakte.length ? 'meine Kontakte, Beratung' : 'Beratung rund um die Uhr')}
+        ${wahl('ruhe', 'Mich beruhigen', 'einen Skill jetzt üben')}
+      </div>
     </div>
-    ${kontakte.length ? `<h3>Meine Kontakte</h3><div class="notfallnummern eigene">${kontakte.map((k) => `
-      <a href="tel:${telHref(k.nummer)}"><b>${esc(k.name)}</b><small>${esc(k.nummer)}${k.info ? ` · ${esc(k.info)}` : ''}</small></a>`).join('')}</div>` : ''}
-    <h3>Beratung rund um die Uhr</h3>
-    <div class="notfallnummern">
-      <a href="tel:08001110111"><b>0800 111 0 111</b><small>Telefonseelsorge – kostenlos, rund um die Uhr</small></a>
-      <a href="tel:08001110222"><b>0800 111 0 222</b><small>Telefonseelsorge – zweite Leitung</small></a>
-      <a href="tel:116117"><b>116 117</b><small>Ärztlicher Bereitschaftsdienst</small></a>
-    </div>
-    ${privat && E().notfallPlan ? `<h3>Mein Notfallplan</h3><div class="notfallplan">${esc(E().notfallPlan).replace(/\n/g, '<br>')}</div>` : ''}
-    <h3>Skill jetzt üben</h3>
-    ${uebungenKompakt()}
-    ${notSkills.length ? `<h3>Meine Notfall-Skills</h3><ul class="notfallskills">${notSkills.map((s) => `<li><b>${esc(s.name)}</b>${s.description ? ` – ${esc(s.description)}` : ''}</li>`).join('')}</ul>` : ''}
+    ${teil('plan', 'Mein Notfallplan', `<div class="notfallplan">${esc(plan).replace(/\n/g, '<br>')}</div>`)}
+    ${teil('gefahr', 'Ruf jetzt an', `<div class="notfallnummern"><a class="notruf" href="tel:112"><b>112</b><small>Notruf (Rettungsdienst)</small></a>${beratung}
+      <a href="tel:116117"><b>116 117</b><small>Ärztlicher Bereitschaftsdienst</small></a></div>`)}
+    ${teil('reden', 'Mit jemandem sprechen', `${kontakte.length ? `<div class="notfallnummern eigene">${kontakteHtmlKurz}</div><h3>Beratung rund um die Uhr</h3>` : ''}<div class="notfallnummern">${beratung}</div>`)}
+    ${teil('ruhe', 'Mich beruhigen', `${uebungenKompakt()}${notSkills.length ? `<h3>Meine Notfall-Skills</h3><ul class="notfallskills">${notSkills.map((s) => `<li><b>${esc(s.name)}</b>${s.description ? ` – ${esc(s.description)}` : ''}</li>`).join('')}</ul>` : ''}`)}
+    <a class="notruf-zeile" href="tel:112">${icon('herz', 16)} Notruf <b>112</b></a>
     <p class="meta">Eigene Kontakte und Notfallplan: Mehr → Einstellungen. Notfall-Skills: Mehr → Skills.</p>`, { klasse: 'notfall' });
+  const zeige = (id) => {
+    box.querySelector('.krise-start').hidden = !!id;
+    box.querySelector('.notruf-zeile').style.display = id === 'gefahr' ? 'none' : '';
+    box.querySelectorAll('[data-teil]').forEach((t) => { t.hidden = t.dataset.teil !== id; });
+    (id ? box.querySelector(`[data-teil="${id}"] h3`) : box.querySelector('.krise-frage'))?.setAttribute('tabindex', '-1');
+    (id ? box.querySelector(`[data-teil="${id}"] h3`) : box.querySelector('.krise-frage'))?.focus({ preventScroll: true });
+    box.scrollTop = 0;
+  };
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-krise]'); if (b) zeige(b.dataset.krise); });
+  // Zurück-Taste: aus einem Teil erst zurück zur Auswahl
+  box.addEventListener('zurueck', (e) => { if (box.querySelector('.krise-start').hidden) { e.preventDefault(); zeige(''); } });
 }
 
 /** Telefonnummer für tel:-Links: nur Ziffern und führendes + */

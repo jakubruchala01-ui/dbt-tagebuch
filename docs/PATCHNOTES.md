@@ -2,6 +2,21 @@
 
 Neueste Version oben. Das Build-Skript legt den passenden Abschnitt als `Patchnotes.md` neben die APK.
 
+## v0.2.0 (01.12.2026) – „Heute zuerst“
+Neues Grundgerüst nach zwei Design-Gutachten und drei Patienten-Meinungen:
+- Startseite „Heute“: oben eine Frage („Wie belastet fühlst du dich heute?“) mit großen Knöpfen 0–5. Ein Tipp wird sofort gespeichert („Danke – das reicht für heute“), nochmal tippen nimmt ihn zurück. Darunter Schnell-Karte und ganze Tageskarte.
+- Startseite entrümpelt: keine Vergleichs-Kacheln („Vorwoche“) und keine doppelten Knöpfe mehr; Lücken als eine ruhige Zeile; Sicherungs-Hinweis leise ganz unten.
+- Vier Reiter statt sechs: Heute · Verlauf · Ketten · Mehr. Bericht (PDF) groß oben im Verlauf und unter Mehr.
+- Verlauf als Wochenkarte wie auf Papier: Zeilen = Felder, Spalten = Tage, mit Zahlen und Farbe; ein ruhiger Satz zum Durchschnitt; Woche blättern.
+- Hilfe-Knopf „♥ Hilfe“ am Handy unten rechts in Daumennähe.
+- Krisenfenster: „Was brauchst du gerade?“ mit großen Antworten (Notfallplan · Ich bin in Gefahr · Mit jemandem sprechen · Mich beruhigen); Notruf 112 immer sichtbar. Zurück-Taste führt zur Auswahl.
+- Tageskarte: Zahlenreihe 0–5 statt − / Offen / +; ein Tipp setzt den Wert, nochmal tippen = wieder offen.
+- Schnell-Karte beginnt bei der ersten offenen Frage.
+- Datum überall deutsch (vorher z. B. 11/29/2026).
+- Dunkelmodus: Notruf-Feld mit dunkler Schrift (vorher weiß auf hellem Orange).
+- Mehr: Zeile „Deine Einträge bleiben nur auf diesem Handy · PIN · Inhalt schützen“.
+- Bekannt: Statusleiste im Hellen weiterhin schlecht lesbar.
+
 ## v0.1.15 (01.12.2026)
 Funde der Persona-Tests im Emulator (Jonas, Mira):
 - Zurück-Taste des Handys funktioniert: schließt Fenster, geht in Schnell-Karte, Einführung und Verhaltenskette einen Schritt zurück, auf Unterseiten zur übergeordneten Seite, auf der Woche in den Hintergrund. Bei PIN-Sperre passiert nichts.

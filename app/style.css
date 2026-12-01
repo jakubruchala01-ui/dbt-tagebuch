@@ -998,3 +998,97 @@ header { background: var(--bg); }
 @media (max-width: 640px) { nav { background: var(--karte); } }
 .actions.sticky { background: var(--bg2); }
 .actions.sticky button { white-space: nowrap; }
+
+/* ===== v0.2 „Heute zuerst“ (Design-Vorschläge + Patienten-Feedback 01.12.2026) ===== */
+/* Startseite: eine Frage, ein Tipp genügt */
+.frage-karte {
+  background: var(--karte); border-radius: 24px; padding: 18px 16px 14px; margin: 0 0 14px;
+  box-shadow: var(--schatten, 0 1px 3px rgba(0,0,0,.06));
+}
+.frage-karte h2 { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin: 0 0 14px; }
+.frage-skala { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 8px; }
+.frage-skala button {
+  aspect-ratio: 1; min-height: 48px; border-radius: 50%; padding: 0; font-size: 1.25rem; font-weight: 700;
+  border: 2px solid color-mix(in srgb, var(--kat, var(--akzent)) 35%, var(--linie)); background: var(--karte);
+}
+.frage-skala button.on { background: var(--kat, var(--akzent)); border-color: var(--kat, var(--akzent)); color: var(--kat-on, var(--akzent-text)); }
+.frage-enden { display: flex; justify-content: space-between; font-size: .85rem; color: var(--leise); margin: 6px 2px 0; }
+.frage-danach { margin: 12px 0 10px; color: var(--leise); display: flex; align-items: center; gap: 6px; }
+.frage-danach .ico { color: var(--akzent); }
+.frage-weiter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.frage-weiter button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 8px 10px; text-align: center; }
+.frage-weiter span { line-height: 1.2; }
+.frage-weiter small { display: block; font-size: .8rem; font-weight: 400; opacity: .85; }
+@media (max-width: 380px) { .frage-weiter { grid-template-columns: 1fr; } }
+.luecken-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; color: var(--leise); }
+.luecken-zeile > span { flex-basis: 100%; }
+.luecken-zeile .luecke-zu { margin-left: auto; min-width: 44px; }
+.schnellreihe.zwei { grid-template-columns: 1fr 1fr; }
+.sicherung-hinweis.leise { background: transparent; border: 1px dashed var(--linie); box-shadow: none; }
+
+/* Hilfe-Knopf: am Handy unten rechts in Daumennähe, ruhig gefärbt */
+@media (max-width: 640px) {
+  nav { grid-template-columns: repeat(4, 1fr); }
+  #notfall-btn {
+    position: fixed; right: 14px; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom)); z-index: 19;
+    min-height: 48px; padding: 8px 16px; border-radius: 24px; font-size: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+  }
+  #notfall-btn span { display: inline; }
+  .actions.sticky { padding-right: 118px; }
+  .actions.sticky .meta { display: none; }
+  body.modal-offen #notfall-btn { display: none; }
+}
+
+/* Krisenfenster: erst wählen, dann nur das Gewählte */
+.krise-frage { font-size: 1.25rem; font-weight: 800; margin: 4px 0 12px; outline: none; }
+.krise-frage small { display: block; font-size: .95rem; font-weight: 400; color: var(--leise); margin-top: 2px; }
+.krise-wahl { display: grid; gap: 10px; }
+.krise-wahl button {
+  text-align: left; min-height: 72px; padding: 14px 18px; border-radius: 20px; border: 0;
+  background: color-mix(in srgb, var(--akzent) 10%, var(--karte)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--akzent) 25%, transparent);
+}
+.krise-wahl button b { display: block; font-size: 1.15rem; }
+.krise-wahl button small { color: var(--leise); }
+.krise-wahl .krise-gefahr { background: color-mix(in srgb, var(--warm) 14%, var(--karte)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--warm) 55%, transparent); }
+.krise-wahl .krise-gefahr b { color: var(--warm); }
+.krise-teil h3 { outline: none; }
+.krise-zurueck { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.notruf-zeile { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 4px; min-height: 48px; color: var(--warm); text-decoration: none; border: 1px solid color-mix(in srgb, var(--warm) 40%, var(--linie)); border-radius: 14px; }
+/* Kontrast: Notruf-Feld mit dunkler Schrift im Dunkelmodus (weiß auf hellem Orange war schwer lesbar) */
+html[data-dunkel="1"] .notfallnummern a.notruf, html[data-dunkel="1"] .notfallnummern a.notruf small { color: #1C1F22; }
+@media (prefers-color-scheme: dark) { :root:not([data-dunkel="0"]) .notfallnummern a.notruf, :root:not([data-dunkel="0"]) .notfallnummern a.notruf small { color: #1C1F22; } }
+
+/* Tageskarte: Zahlenreihe statt − Offen + */
+.wertfeld .stepkopf { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wertfeld .skalentext { color: var(--leise); font-size: .9rem; text-align: right; }
+.wert-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 6px; margin-top: 8px; }
+.wert-chips button { min-height: 48px; padding: 0; border-radius: 14px; font-size: 1.1rem; font-weight: 700; }
+[class*="kat-"] .wert-chips button { background: var(--kat-bg); border-color: color-mix(in srgb, var(--kat) 25%, var(--linie)); color: var(--kat); }
+[class*="kat-"] .wert-chips button.on, .wert-chips button.on { background: var(--kat, var(--akzent)); border-color: var(--kat, var(--akzent)); color: var(--kat-on, var(--akzent-text)); }
+
+/* Datum immer deutsch */
+.datumwahl { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--linie); border-radius: var(--radius); background: var(--karte); }
+.datumwahl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.datebar .datumwahl { flex: 1; min-width: 150px; justify-content: center; font-weight: 600; }
+
+/* Verlauf: Wochenkarte wie auf Papier */
+.bericht-knopf { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; font-size: 1.05rem; margin: 0 0 14px; }
+.verlauf-satz { margin: 0 0 10px; color: var(--leise); text-align: center; }
+.wochenkarte-wrap { overflow-x: auto; }
+.wochenkarte { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.wochenkarte th[scope="row"] { text-align: left; font-weight: 500; font-size: .85rem; line-height: 1.2; padding: 4px 6px 4px 0; overflow-wrap: break-word; hyphens: manual; }
+.wochenkarte thead th:first-child { width: 38%; }
+.wochenkarte thead th button { width: 100%; min-height: 48px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; font-size: .85rem; border-radius: 10px; }
+.wochenkarte thead th button small { color: var(--leise); }
+.wochenkarte thead th button i { font-style: normal; color: var(--akzent); font-size: .8rem; }
+.wochenkarte thead th.heute button { box-shadow: inset 0 0 0 2px var(--text); }
+.wochenkarte td { text-align: center; border-radius: 8px; height: 36px; font-weight: 700; background: color-mix(in srgb, var(--linie) 30%, var(--karte)); }
+.wochenkarte td.leer { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--linie) 60%, transparent); }
+.wochenkarte td.skala { background: color-mix(in srgb, var(--kat, var(--akzent)) calc(var(--i) * .5 + 6%), var(--karte)); }
+.wochenkarte td.ja { color: var(--kat, var(--akzent)); }
+.wochenkarte td.nein { color: var(--leise); font-weight: 400; }
+.wochenkarte td.notiz { color: var(--leise); font-weight: 400; }
+.wochenkarte tr.gruppe th { text-align: left; padding: 12px 0 2px; font-size: .9rem; color: var(--kat, var(--text)); }
+.schutz-zeile { display: flex; gap: 8px; align-items: flex-start; color: var(--leise); font-size: .9rem; margin: 0 0 12px; }
+.schutz-zeile .ico { flex: none; margin-top: 2px; color: var(--akzent); }

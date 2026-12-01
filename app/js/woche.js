@@ -1,6 +1,7 @@
 // Startseite „Woche“, Lücken, „Für die nächste Stunde merken“ und Verlauf.
 import * as db from './db.js';
-import { newId, todayISO, shiftDate, formatDate, hasValue, istMinuten, dauerText } from './model.js';
+import { newId, todayISO, shiftDate, hasValue, istMinuten, dauerText, cleanEntry, currentVersion } from './model.js';
+import { erinnerungenAktualisieren } from './erinnerung.js';
 import { kategorie } from './defaults.js';
 import { esc, datumKurz, groupBy, toast, wochenbeginn, WOCHENTAGE, WT_KURZ, wochentag, openModal, closeModal, icon } from './ui.js';
 import { uebungenListe } from './uebungen.js';
@@ -66,20 +67,15 @@ function lueckenHtml(fehlend, heuteErledigt) {
   const heute = todayISO();
   if (!fehlend.length || E().lueckeAusgeblendet === heute) return '';
   if (t === 'sanft' && (fehlend.length < 3 || heuteErledigt)) return '';
+  // Eine ruhige Zeile statt eines Kastens: kein Zähler, kein Vorwurf (Patienten-Feedback 01.12.)
   const n = fehlend.length;
-  const wann = n === 1 ? (fehlend[0] === shiftDate(heute, -1) ? 'Gestern fehlt die Karte' : `${WOCHENTAGE[wochentag(fehlend[0])]} fehlt die Karte`) : `${n} Tage ohne Karte`;
-  const text = {
-    sanft: 'Schön, dass du da bist. Lücken sind okay – du kannst einfach mit heute weitermachen. Nachtragen ist freiwillig.',
-    klar: `${wann} – kann passieren. Magst du kurz nachtragen oder in einem Satz notieren, was los war?`,
-    direkt: `${wann}. Trag sie kurz nach oder notiere den Grund. Auch eine Lücke ist eine nützliche Information für die Therapie.`,
-  }[t];
-  return `<div class="luecken-box ton-${t}">
-    <p>${text}</p>
-    <div class="luecken-tage">${fehlend.map((d) => `<button type="button" class="ghost klein" data-schnell="${d}" title="Schnell-Karte für diesen Tag">${icon('blitz', 14)} ${WT_KURZ[wochentag(d)]} ${d.slice(8)}.${d.slice(5, 7)}.</button>`).join('')}</div>
-    <div class="actions">
-      <button type="button" class="ghost klein" data-luecke-notiz="${fehlend.join(',')}">Notiz zur Lücke</button>
-      <button type="button" class="ghost klein" data-act="luecke-spaeter">${t === 'direkt' ? 'Heute nicht' : 'Später'}</button>
-    </div>
+  const wann = n === 1 ? (fehlend[0] === shiftDate(heute, -1) ? 'Gestern fehlt' : `${WOCHENTAGE[wochentag(fehlend[0])]} fehlt`) : 'Ein paar Tage fehlen';
+  const text = { sanft: 'Lücken sind okay.', klar: `${wann} – kein Problem.`, direkt: `${wann}.` }[t];
+  return `<div class="luecken-zeile ton-${t}">
+    <span>${text} Nachtragen?</span>
+    ${fehlend.slice(-3).map((d) => `<button type="button" class="ghost klein" data-schnell="${d}" title="Schnell-Karte für diesen Tag">${WT_KURZ[wochentag(d)]} ${d.slice(8)}.${d.slice(5, 7)}.</button>`).join('')}
+    <button type="button" class="ghost klein" data-luecke-notiz="${fehlend.join(',')}">Notiz</button>
+    <button type="button" class="ghost klein luecke-zu" data-act="luecke-spaeter" aria-label="Für heute ausblenden" title="Für heute ausblenden">${icon('x', 14)}</button>
   </div>`;
 }
 
@@ -132,27 +128,60 @@ function kennFeld() {
     ?? state.config.fields.find((f) => f.type === 'scale' && !f.hidden);
 }
 
-function problemHandlung(e) {
-  // Problemverhalten und eigene Verhalten („Verhalten: …“): Ja bei „Gemacht?“ oder „Wie oft“ > 0
-  return state.config.fields.some((f) => kategorie(f.group ?? '') === 'problem' && ((f.type === 'yesno' && !/skill_statt|gedacht/.test(f.id) && e?.values[f.id] === true) || (f.type === 'number' && /_oft$/.test(f.id) && e?.values[f.id] > 0)));
+/** Werte einer Skala (z. B. 0–5); leer, wenn es zu viele Stufen für eine Knopfreihe sind */
+export function skalenWerte(f) {
+  const opts = [];
+  for (let x = f.min; x <= f.max + 1e-9; x = +(x + f.step).toFixed(4)) opts.push(x);
+  return opts.length <= 11 ? opts : [];
+}
+
+/** Die eine Frage oben auf der Startseite: ein Tipp genügt und wird sofort gespeichert. */
+function frageHtml(kf, eintrag, heute) {
+  const opts = kf ? skalenWerte(kf) : [];
+  if (!opts.length) return '';
+  const v = eintrag?.values?.[kf.id];
+  const da = hasValue(v);
+  const titel = kf.id === 'f_belastung' ? 'Wie belastet fühlst du dich heute?' : `${esc(kf.name)} heute?`;
+  const nSchnell = (state.config.schnellFelder ?? []).filter((id) => state.config.fields.some((f) => f.id === id && !f.hidden)).length;
+  return `<section class="frage-karte kat-${kategorie(kf.group)}" aria-labelledby="frage-titel">
+    <h2 id="frage-titel">${titel}</h2>
+    <div class="frage-skala" role="group" aria-label="${esc(kf.name)}">${opts.map((o) => `<button type="button" data-act="w-wert" data-wert="${o}" class="${v === o ? 'on' : ''}" aria-pressed="${v === o}">${o}</button>`).join('')}</div>
+    <div class="frage-enden" aria-hidden="true"><span>gar nicht</span><span>sehr stark</span></div>
+    <p class="frage-danach" aria-live="polite">${da ? `${icon('check', 16)} Gespeichert. Danke – das reicht für heute.` : 'Ein Tipp reicht für heute.'}</p>
+    <div class="frage-weiter">
+      <button type="button" class="${da && eintrag?.status !== 'abgeschlossen' ? 'primary' : 'ghost'}" data-schnell>${icon('blitz', 18)}<span>Schnell-Karte${nSchnell ? `<small>${nSchnell} Fragen</small>` : ''}</span></button>
+      <button type="button" class="ghost" data-act="open-day" data-date="${heute}">${icon('karte', 18)}<span>${eintrag?.status === 'abgeschlossen' ? 'Karte ansehen ✓' : 'Ganze Tageskarte'}</span></button>
+    </div>
+  </section>`;
+}
+
+/** Wert der Startseiten-Frage speichern (nochmal tippen = wieder leer) */
+async function frageSpeichern(kf, wert) {
+  const heute = todayISO();
+  const stored = await db.getEntry(heute);
+  const now = new Date().toISOString();
+  const e = { date: heute, values: {}, skills: {}, status: 'entwurf', ...stored };
+  e.values = { ...e.values, [kf.id]: e.values[kf.id] === wert ? null : wert };
+  const sauber = cleanEntry(e);
+  if (!Object.keys(sauber.values).length && !Object.keys(sauber.skills ?? {}).length && !stored) return;
+  sauber.templateVersion = currentVersion(state.config).v;
+  sauber.createdAt ??= now;
+  sauber.updatedAt = now;
+  await db.putEntry(sauber);
+  erinnerungenAktualisieren();
 }
 
 export async function renderWoche() {
   const start = E().wochenstart;
   const von = wochenbeginn(state.wocheDatum, start);
   const tage = Array.from({ length: 7 }, (_, i) => shiftDate(von, i));
-  const vorTage = tage.map((d) => shiftDate(d, -7));
-  const [alle, kettenAlle] = await Promise.all([db.getAllEntries(), db.getAllKetten()]);
+  const alle = await db.getAllEntries();
   const byDate = new Map(alle.map((e) => [e.date, e]));
   const heute = todayISO();
   const istAktuell = tage.includes(heute);
   const eintraege = tage.map((d) => byDate.get(d));
-  const vorher = vorTage.map((d) => byDate.get(d));
-  const zaehle = (list, fn) => list.filter((e) => e && fn(e)).length;
   const kf = kennFeld();
-  const kettenWoche = kettenAlle.filter((k) => !k.archiviert && k.date >= tage[0] && k.date <= tage[6]);
   const heuteEintrag = byDate.get(heute);
-  const letzter = alle.map((e) => e.date).filter((d) => d < heute).sort().at(-1);
   const fehlend = fehlendeTage(alle, heute);
   const ersterStart = alle.length === 0;
   // Sanfte Sicherungs-Erinnerung: ab 3 Karten, wenn nie oder vor über 30 Tagen gesichert (und nicht auf „später“ gestellt)
@@ -161,25 +190,12 @@ export async function renderWoche() {
     && !(E().sicherungSpaeter && E().sicherungSpaeter > heute);
   const offeneNotizen = (state.config.stundenNotizen ?? []).filter((n) => !n.erledigt).length;
 
-  const kachel = (titel, wert, vorwert, gesamt = '') => `
-    <div class="kachel"><span class="k-titel">${titel}</span>
-      <span class="k-wert">${wert}${gesamt ? `<small>/${gesamt}</small>` : ''}</span>
-      <span class="k-vor">Vorwoche: ${vorwert}</span></div>`;
-
-  const zusammenfassung = (e) => {
-    if (!e) return 'Noch keine Karte';
-    const teile = [];
-    if (kf && hasValue(e.values[kf.id])) teile.push(`${kf.name} ${e.values[kf.id]}`);
-    const sk = Object.keys(e.skills).length;
-    if (sk) teile.push(`${sk} Skill${sk > 1 ? 's' : ''}`);
-    if (problemHandlung(e)) teile.push('Problemverhalten');
-    teile.push(e.status === 'abgeschlossen' ? 'abgeschlossen' : 'Entwurf');
-    return teile.join(' · ');
-  };
-
   const status = (e) => (!e ? '' : e.status === 'abgeschlossen' ? 'fertig' : 'entwurf');
+  // Reihenfolge nach Patienten-Feedback: erst die eine Frage, dann die Woche; Hinweise leise und unten
   $main.innerHTML = `
     ${istAktuell ? grussHtml() : ''}
+    ${istAktuell ? frageHtml(kf, heuteEintrag, heute) : ''}
+    ${istAktuell ? lueckenHtml(fehlend, !!heuteEintrag) : ''}
     <div class="wochenkopf">
       <button data-act="w-nav" data-delta="-7" aria-label="Vorige Woche">${icon('links')}</button>
       <div><b>${datumKurz(tage[0]).slice(0, 6)} – ${datumKurz(tage[6])}</b>
@@ -192,7 +208,6 @@ export async function renderWoche() {
       return `<button role="listitem" class="${d === heute ? 'heute' : ''}" data-act="open-day" data-date="${d}" ${d > heute ? 'disabled' : ''} aria-label="${lbl}" title="${lbl}">
         <small>${WT_KURZ[wochentag(d)]}</small><span class="punkt ${status(e)}">${e?.status === 'abgeschlossen' ? icon('check', 16) : d.slice(8)}</span></button>`;
     }).join('')}</div>
-    <p class="legende-zeile"><span><i style="border:2px dashed var(--linie)"></i>leer</span><span><i style="background:color-mix(in srgb, var(--akzent) 15%, var(--karte));border:2px solid var(--akzent)"></i>Entwurf</span><span><i style="background:var(--akzent)"></i>abgeschlossen</span></p>
     ${istAktuell ? '' : '<p class="zentriert"><button class="ghost klein" data-act="w-heute">Zur aktuellen Woche</button></p>'}
     ${istAktuell && ersterStart ? `
       <div class="karte einfuehrung">
@@ -202,126 +217,110 @@ export async function renderWoche() {
           <li><b>Alles speichert automatisch</b> und bleibt nur auf diesem Gerät.</li>
           <li><b>Lücken sind okay.</b> Es gibt keine Serien und kein „verpasst“.</li>
         </ul>
-        <p class="meta">Deine Karte (Mehr → Karte anpassen) kannst du jederzeit mit deiner Therapie anpassen. Hilfe in der Krise findest du immer oben über ♥.</p>
-      </div>` : ''}
-    ${istAktuell && sicherungFaellig ? `
-      <div class="sicherung-hinweis">
-        <span>${icon('wolke', 20)}</span>
-        <div><b>Zeit für eine Sicherung?</b>
-          <small>${E().letzteSicherung ? `Letzte Sicherung: ${datumKurz(E().letzteSicherung)}` : 'Noch keine Sicherung'} · Deine Einträge liegen nur ${istNativ() ? 'in dieser App' : 'in diesem Browser'}.</small></div>
-        <span class="sicherung-knoepfe"><button class="ghost klein" data-act="w-sichern-spaeter">Später</button><button class="primary" data-act="w-sichern">Jetzt sichern</button></span>
+        <p class="meta">Deine Karte (Mehr → Karte anpassen) kannst du jederzeit mit deiner Therapie anpassen. Hilfe in der Krise findest du immer über ♥ Hilfe.</p>
       </div>` : ''}
     ${istAktuell ? `
-      ${lueckenHtml(fehlend, !!heuteEintrag)}
-      <div class="heutekarte ${heuteEintrag?.status === 'abgeschlossen' ? 'fertig' : ''}">
-        <div><small>Heutige Karte</small>
-          <b>${!heuteEintrag ? 'Noch offen' : heuteEintrag.status === 'abgeschlossen' ? 'Abgeschlossen ✓' : 'Entwurf – weitermachen?'}</b></div>
-        <button class="primary" data-act="open-day" data-date="${heute}">${heuteEintrag ? 'Öffnen' : 'Ausfüllen'} ${icon('rechts', 18)}</button>
-      </div>
-      <div class="schnellreihe">
-        <button data-schnell>${icon('blitz', 18)} Schnell-Karte</button>
+      <div class="schnellreihe zwei">
         <button data-act="w-skill">${icon('atem', 18)} Skill üben</button>
-        <button data-merken>${icon('merken', 18)} Merken${offeneNotizen ? ` (${offeneNotizen})` : ''}</button>
+        <button data-merken>${icon('merken', 18)} Für die Stunde merken${offeneNotizen ? ` (${offeneNotizen})` : ''}</button>
       </div>` : ''}
-    ${ersterStart ? '' : `<div class="kacheln">
-      ${kachel('Erfasste Tage', zaehle(eintraege, () => true), zaehle(vorher, () => true))}
-      ${kachel('Abgeschlossen', zaehle(eintraege, (e) => e.status === 'abgeschlossen'), zaehle(vorher, (e) => e.status === 'abgeschlossen'))}
-      ${kachel('Tage mit Skills', zaehle(eintraege, (e) => Object.keys(e.skills).length), zaehle(vorher, (e) => Object.keys(e.skills).length))}
-      ${kachel('Problemverhalten', zaehle(eintraege, problemHandlung), zaehle(vorher, problemHandlung))}
-    </div>`}
     ${kf && !ersterStart ? `<div class="karte balkenkarte kat-${kategorie(kf.group)}"><div class="balken-skala"><span class="k-titel">${esc(kf.name)} pro Tag</span><span>Skala ${kf.min}–${kf.max}</span></div>
       <div class="balken">${tage.map((d, i) => {
         const v = eintraege[i]?.values[kf.id];
         const h = hasValue(v) ? Math.max(4, ((v - kf.min) / (kf.max - kf.min)) * 100) : 0;
         return `<div class="bal" title="${WOCHENTAGE[wochentag(d)]}: ${hasValue(v) ? v : 'kein Wert'}"><span class="bal-wert">${hasValue(v) ? v : ''}</span><span class="bal-saeule ${hasValue(v) ? '' : 'leer'}" style="height:calc((100% - 34px) * ${h / 100})"></span><small>${WT_KURZ[wochentag(d)]}</small></div>`;
       }).join('')}</div></div>` : ''}
-    <div class="wochen-links">
-      <button data-act="w-pdf">${icon('pdf')} PDF dieser Woche</button>
-      <button data-act="w-kette">${icon('ketten')} Ketten${kettenWoche.length ? ` (${kettenWoche.length})` : ''}</button>
-      <button data-act="goto" data-view="verlauf">${icon('verlauf')} Verlauf</button>
-    </div>
-    ${ersterStart ? '' : tage.filter((d) => d <= heute).reverse().map((d) => {
-      const e = byDate.get(d);
-      return `<button class="listeneintrag" data-act="open-day" data-date="${d}">
-        <span class="tagbadge ${status(e)}">${WT_KURZ[wochentag(d)]}</span>
-        <span class="li-text"><b>${formatDate(d).replace(/\.\d{4}$/, '.')}</b><small>${esc(zusammenfassung(e))}</small></span>
-        <span class="pfeil">${icon('rechts')}</span></button>`;
-    }).join('')}`;
+    ${istAktuell && sicherungFaellig ? `
+      <div class="sicherung-hinweis leise">
+        <span>${icon('wolke', 20)}</span>
+        <div><b>Sicherung</b>
+          <small>${E().letzteSicherung ? `Zuletzt am ${datumKurz(E().letzteSicherung)}` : 'Noch keine'} · Deine Einträge liegen nur ${istNativ() ? 'in dieser App' : 'in diesem Browser'}.</small></div>
+        <span class="sicherung-knoepfe"><button class="ghost klein" data-act="w-sichern-spaeter">Später</button><button class="ghost klein" data-act="w-sichern">Jetzt sichern</button></span>
+      </div>` : ''}`;
 }
 
-// ---------- Verlauf ----------
+// ---------- Verlauf: Wochenkarte wie auf Papier (Zeilen = Felder, Spalten = Tage, mit Zahlen) ----------
 export async function renderVerlauf() {
-  const all = (await db.getAllEntries()).sort((a, b) => b.date.localeCompare(a.date));
-  const grenze = state.verlaufTage ? shiftDate(todayISO(), -state.verlaufTage + 1) : '';
-  const entries = all.filter((e) => e.date >= grenze);
+  state.verlaufDatum ??= todayISO();
+  const von = wochenbeginn(state.verlaufDatum, E().wochenstart);
+  const tage = Array.from({ length: 7 }, (_, i) => shiftDate(von, i));
+  const heute = todayISO();
+  const istAktuell = tage.includes(heute);
+  const alle = await db.getAllEntries();
+  const byDate = new Map(alle.map((e) => [e.date, e]));
+  const eintraege = tage.map((d) => byDate.get(d));
+  const vorher = tage.map((d) => byDate.get(shiftDate(d, -7)));
   const gruppen = groupBy(
-    state.config.fields.filter((f) => !f.hidden || entries.some((e) => hasValue(e.values[f.id]))),
+    state.config.fields.filter((f) => !f.hidden || eintraege.some((e) => hasValue(e?.values[f.id]))),
     (f) => f.group || 'Allgemein',
   );
-  const fields = gruppen.flatMap(([, fs]) => fs);
 
-  // erste Spalte jeder Gruppe bekommt eine Trennlinie
-  const gruppenStart = new Set(gruppen.map(([, fs]) => fs[0].id));
-  const cell = (f, v) => {
-    const gs = gruppenStart.has(f.id) ? ' gs' : '';
-    if (!hasValue(v)) return `<td class="leer${gs}">·</td>`;
-    if (f.type === 'yesno') return `<td class="${v ? 'ja' : 'nein'}${gs}">${v ? 'Ja' : 'Nein'}</td>`;
-    if (f.type === 'meds') v = v.map((m) => `${m.name} ${m.dose ?? ''}${m.unit ?? ''}`.trim()).join(', ');
-    if (f.type === 'auswahl') v = [].concat(v).join(', ');
-    if (istMinuten(f)) return `<td class="${gs}">${dauerText(v)}</td>`;
-    if (f.type === 'number') return `<td class="${gs}">${String(v).replace('.', ',')}${f.unit ? ` <small>${esc(f.unit)}</small>` : ''}</td>`;
-    if (f.type === 'text' || f.type === 'meds' || f.type === 'auswahl') return `<td class="text${gs}" title="${esc(v)}">${esc(String(v).slice(0, 30))}${String(v).length > 30 ? '…' : ''}</td>`;
+  const zelle = (f, v) => {
+    if (!hasValue(v)) return '<td class="leer"></td>';
+    if (f.type === 'yesno') return `<td class="${v ? 'ja' : 'nein'}">${v ? 'Ja' : 'Nein'}</td>`;
     if (f.type === 'scale') {
       const i = Math.max(0, Math.min(1, (v - f.min) / (f.max - f.min)));
-      return `<td class="skala${gs} kat-${kategorie(f.group)}" style="--i:${(i * 100).toFixed(0)}%">${v}</td>`;
+      return `<td class="skala" style="--i:${(i * 100).toFixed(0)}%">${String(v).replace('.', ',')}</td>`;
     }
-    return `<td class="${gs}">${v}</td>`;
+    if (istMinuten(f)) return `<td class="zahl">${esc(dauerText(v))}</td>`;
+    if (f.type === 'number') return `<td class="zahl">${String(v).replace('.', ',')}</td>`;
+    const text = f.type === 'meds' ? v.map((m) => m.name).join(', ') : [].concat(v).join(', ');
+    return `<td class="notiz" title="${esc(text)}">✎</td>`;
   };
 
+  // Ein ruhiger Satz statt Bewertung: nur Durchschnitt dieser und der letzten Woche
+  const kf = kennFeld();
+  const schnitt = (liste) => {
+    const w = liste.map((e) => e?.values[kf?.id]).filter(hasValue);
+    return w.length ? (w.reduce((a, b) => a + b, 0) / w.length).toFixed(1).replace('.', ',') : null;
+  };
+  const jetzt = kf ? schnitt(eintraege) : null;
+  const davor = kf ? schnitt(vorher) : null;
+  const satz = jetzt ? `${esc(kf.name)} im Schnitt ${jetzt}${davor ? ` · Woche davor ${davor}` : ''}` : '';
+  const anzahl = eintraege.filter(Boolean).length;
+
   $main.innerHTML = `
-    <div class="toolbar">
-      <label>Zeitraum <select id="verlaufTage">
-        ${[[7, '7 Tage'], [14, '14 Tage'], [30, '30 Tage'], [90, '90 Tage'], [0, 'alle']].map(([n, t]) => `<option value="${n}" ${state.verlaufTage === n ? 'selected' : ''}>${t}</option>`).join('')}
-      </select></label>
-      <span class="legende">wenig <span style="background:color-mix(in srgb, var(--akzent) 8%, var(--karte))"></span><span style="background:color-mix(in srgb, var(--akzent) 25%, var(--karte))"></span><span style="background:color-mix(in srgb, var(--akzent) 45%, var(--karte))"></span> viel</span>
-      <span class="meta">${entries.length} Einträge · ✓ = abgeschlossen</span>
+    <button class="primary bericht-knopf" data-act="w-pdf" data-von="${von}">${icon('pdf', 20)} Bericht für die Therapie (PDF)</button>
+    <div class="wochenkopf">
+      <button data-act="v-nav" data-delta="-7" aria-label="Vorige Woche">${icon('links')}</button>
+      <div><b>${datumKurz(tage[0]).slice(0, 6)} – ${datumKurz(tage[6])}</b>
+        <small>${anzahl ? `${anzahl} von 7 Tagen eingetragen` : 'keine Einträge'}</small></div>
+      <button data-act="v-nav" data-delta="7" aria-label="Nächste Woche" ${istAktuell ? 'disabled' : ''}>${icon('rechts')}</button>
     </div>
-    ${entries.length ? `<div class="tablewrap"><table class="verlauf">
-      <thead>
-        <tr><th rowspan="2">Tag</th><th rowspan="2" title="Kartenstatus">✓</th>${gruppen.map(([g, fs]) => `<th colspan="${fs.length}" class="gruppe gs kat-${kategorie(g)}" title="${esc(g)}">${esc(g)}</th>`).join('')}<th rowspan="2" class="gs">Skills</th></tr>
-        <tr>${fields.map((f) => `<th class="${gruppenStart.has(f.id) ? 'gs' : ''}" title="${esc(`${f.group}: ${f.name}`)}">${esc(f.name)}</th>`).join('')}</tr>
-      </thead>
-      <tbody>${entries.map((e) => {
-        const [wt, ...rest] = formatDate(e.date).split(', ');
-        return `<tr data-act="open-day" data-date="${e.date}">
-        <th>${rest.join(', ').replace(/\.\d{4}$/, '.')}<small>${wt.replace('.', '')}</small></th>
-        <td class="status">${e.status === 'abgeschlossen' ? '✓' : ''}</td>${fields.map((f) => cell(f, e.values[f.id])).join('')}
-        <td class="gs">${Object.keys(e.skills).length || '<span class="leer">·</span>'}</td></tr>`;
-      }).join('')}</tbody>
-    </table></div>` : '<p class="meta">Keine Einträge in diesem Zeitraum.</p>'}`;
+    ${satz ? `<p class="verlauf-satz">${satz}</p>` : ''}
+    <div class="tablewrap wochenkarte-wrap"><table class="wochenkarte">
+      <thead><tr><th scope="col"><span class="nur-vorlesen">Feld</span></th>${tage.map((d, i) => `<th scope="col" class="${d === heute ? 'heute' : ''}">
+        <button type="button" data-act="open-day" data-date="${d}" ${d > heute ? 'disabled' : ''} aria-label="${WOCHENTAGE[wochentag(d)]} öffnen">${WT_KURZ[wochentag(d)]}<small>${d.slice(8)}.</small>${eintraege[i]?.status === 'abgeschlossen' ? '<i aria-label="abgeschlossen">✓</i>' : ''}</button></th>`).join('')}</tr></thead>
+      ${gruppen.map(([g, fs]) => `<tbody class="kat-${kategorie(g)}">
+        <tr class="gruppe"><th colspan="8" scope="colgroup">${esc(g)}</th></tr>
+        ${fs.map((f) => `<tr><th scope="row">${esc(f.name)}</th>${eintraege.map((e) => zelle(f, e?.values[f.id])).join('')}</tr>`).join('')}
+      </tbody>`).join('')}
+      <tbody><tr class="gruppe"><th colspan="8" scope="colgroup">Skills</th></tr>
+        <tr><th scope="row">Genutzte Skills</th>${eintraege.map((e) => { const n = Object.keys(e?.skills ?? {}).length; return n ? `<td class="zahl">${n}</td>` : '<td class="leer"></td>'; }).join('')}</tr>
+      </tbody>
+    </table></div>
+    <p class="meta">Tag antippen = Karte öffnen. Je kräftiger die Farbe, desto höher der Wert. ✎ = Notiz vorhanden.</p>`;
 }
 
 aufKlick({
   'w-nav': (el) => { state.wocheDatum = shiftDate(state.wocheDatum, +el.dataset.delta); return renderWoche(); },
   'w-heute': () => { state.wocheDatum = todayISO(); return renderWoche(); },
-  'w-pdf': async () => {
-    state.pdf.von = wochenbeginn(state.wocheDatum, E().wochenstart);
+  'v-nav': (el) => { state.verlaufDatum = shiftDate(state.verlaufDatum ?? todayISO(), +el.dataset.delta); return renderVerlauf(); },
+  'w-wert': async (el) => {
+    const kf = kennFeld();
+    if (!kf) return;
+    await frageSpeichern(kf, Number(el.dataset.wert));
+    return renderWoche();
+  },
+  'w-pdf': async (el) => {
+    state.pdf.von = el.dataset.von ?? wochenbeginn(state.wocheDatum, E().wochenstart);
     state.pdf.bis = shiftDate(state.pdf.von, 6);
     await nav.zeige('pdf');
     return pdfVorschau();
   },
-  'w-kette': () => nav.zeige('ketten'),
   'w-sichern': async () => { await exportieren(); toast('Sicherung gespeichert – am besten an einen zweiten Ort kopieren'); return renderWoche(); },
   'luecke-spaeter': async () => { E().lueckeAusgeblendet = todayISO(); await saveConfig(); return renderWoche(); },
   'w-sichern-spaeter': async () => { E().sicherungSpaeter = shiftDate(todayISO(), 7); await saveConfig(); toast('Ich erinnere dich in einer Woche'); return renderWoche(); },
   'w-skill': () => openModal(`<h2>${icon('atem', 20)} Skill üben</h2>
       <p class="meta">Geführt, Schritt für Schritt. Am Ende kannst du den Skill in die heutige Karte eintragen.</p>${uebungenListe()}`),
-});
-
-$main.addEventListener('change', (e) => {
-  const t = e.target;
-  if (t.id === 'verlaufTage') {
-    state.verlaufTage = +t.value;
-    return renderVerlauf();
-  }
 });

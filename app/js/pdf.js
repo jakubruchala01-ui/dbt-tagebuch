@@ -2,7 +2,7 @@
 import * as db from './db.js';
 import { todayISO, shiftDate } from './model.js';
 import { berichtHTML } from './bericht.js';
-import { esc, datumKurz, toast, wochenbeginn, WOCHENTAGE } from './ui.js';
+import { esc, datumKurz, toast, wochenbeginn, WOCHENTAGE, datumWahl } from './ui.js';
 import { dateiSpeichern, kannDrucken, drucken } from './plattform.js';
 import { $main, E, state, saveConfig, aufKlick } from './kern.js';
 
@@ -27,8 +27,8 @@ export function renderPdf() {
         <button data-act="pdf-woche" data-delta="-3" data-wochen="4">Letzte 4 Wochen</button>
       </div>
       <div class="row wrap">
-        <label>Von <input type="date" data-pdf="von" value="${p.von}"></label>
-        <label>Bis <input type="date" data-pdf="bis" value="${p.bis}"></label>
+        <label>Von ${datumWahl(p.von, 'data-pdf="von"')}</label>
+        <label>Bis ${datumWahl(p.bis, 'data-pdf="bis"')}</label>
       </div>
       <label>Name auf dem Bericht (optional) <input data-pdf="name" value="${esc(state.config.profil?.name ?? '')}" placeholder="z. B. Vorname"></label>
       <div class="optionen">

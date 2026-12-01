@@ -58,6 +58,12 @@ npx cap sync android; Pruefe 'cap sync'
 # 4. Version: Name aus git (z. B. v0.1.13-2-gabc), Code waechst mit der Zeit (Updates bleiben moeglich)
 $name = (git -C $Projekt describe --tags --always --dirty 2>$null)
 if (-not $name) { $name = 'lokal' }
+# Haben sich seit dem letzten Tag nur Doku/Skripte geaendert (nicht die App), heisst der Build wie der Tag
+$letzter = (git -C $Projekt describe --tags --abbrev=0 2>$null)
+if ($letzter -and $name -ne $letzter) {
+  git -C $Projekt diff --quiet $letzter -- app native package.json capacitor.config.json tools/entwickler
+  if ($LASTEXITCODE -eq 0) { $name = $letzter }
+}
 $code = [int](((Get-Date) - [datetime]'2026-01-01').TotalMinutes)
 $g = "$Bau\android\app\build.gradle"
 $t = [IO.File]::ReadAllText($g)

@@ -1092,3 +1092,49 @@ html[data-dunkel="1"] .notfallnummern a.notruf, html[data-dunkel="1"] .notfallnu
 .wochenkarte tr.gruppe th { text-align: left; padding: 12px 0 2px; font-size: .9rem; color: var(--kat, var(--text)); }
 .schutz-zeile { display: flex; gap: 8px; align-items: flex-start; color: var(--leise); font-size: .9rem; margin: 0 0 12px; }
 .schutz-zeile .ico { flex: none; margin-top: 2px; color: var(--akzent); }
+
+/* =====================================================================
+   v0.2.1: Funde der Persona-Tests (Jonas, Thomas)
+   ===================================================================== */
+/* Hilfe-Knopf als eigener Platz rechts in der unteren Leiste: verdeckt nichts mehr, bleibt in Daumennähe */
+@media (max-width: 640px) {
+  nav { grid-template-columns: repeat(4, 1fr); padding-right: 92px; }
+  #notfall-btn {
+    right: 6px; bottom: calc(4px + env(safe-area-inset-bottom)); z-index: 21;
+    width: 82px; min-height: 56px; padding: 4px 0; border-radius: 14px; box-shadow: none;
+    flex-direction: column; gap: 2px; font-size: .78rem; font-weight: 700;
+  }
+  #notfall-btn .ico { width: 22px; height: 22px; }
+  .actions.sticky { padding-right: 0; }
+  .actions.sticky .meta { display: inline; }
+  /* Ketten: Zurück/Weiter immer an derselben Stelle über der Leiste */
+  .actions.sticky.schritt-nav {
+    position: fixed; left: 0; right: 0; z-index: 18; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding: 8px 16px; background: var(--bg2); border-top: 1px solid var(--linie);
+  }
+}
+/* ♥ im Fenster: eigene Zeile oben links, überdeckt keine Überschrift mehr */
+.modal-box:has(> .modal-herz) { padding-top: 60px; }
+.modal-box:has(> .modal-herz) > h2:first-of-type { padding-left: 0; }
+.modal-box.tour:has(> .modal-herz) { padding-top: 60px; }
+/* „?“ bleibt rund, auch bei großer Schrift */
+.hilfe-knopf { flex: none; }
+.speicherstatus { min-width: 0; }
+/* Wochenkarte: jedes Kästchen tippbar, nichts ragt über den Rand */
+.wochenkarte td { overflow: hidden; white-space: nowrap; }
+.wochenkarte td.tippbar { cursor: pointer; }
+.wochenkarte td.tippbar:active { outline: 2px solid var(--akzent); }
+.wochenkarte td.ja, .wochenkarte td.nein { font-size: 1.05rem; }
+/* Wörter kurz erklärt (?-Hilfe) und eingeklappte Notfall-Skills */
+details.begriffe { margin: 12px 0; }
+details.begriffe summary { min-height: 44px; display: flex; align-items: center; color: var(--akzent); }
+details.begriffe dl { margin: 4px 0 0; }
+details.begriffe dt { font-weight: 700; margin-top: 10px; }
+details.begriffe dd { margin: 2px 0 0; color: var(--leise); line-height: 1.45; }
+.notfallskills-auf { margin-top: 12px; }
+.notfallskills-auf summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+details.begriffe, .notfallskills-auf { text-align: left; }
+details.begriffe summary, .notfallskills-auf summary { list-style: none; gap: 6px; }
+details.begriffe summary::-webkit-details-marker, .notfallskills-auf summary::-webkit-details-marker { display: none; }
+details.begriffe summary::before, .notfallskills-auf summary::before { content: '▸'; transition: transform .15s; }
+details.begriffe[open] summary::before, .notfallskills-auf[open] summary::before { transform: rotate(90deg); }

@@ -127,12 +127,12 @@ export function kalenderDatei(e) {
   const tag = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
   const hm = (min) => `${p(Math.floor(min / 60))}${p(min % 60)}00`;
   const ende = zeiten.at(-1) + 15;
-  const alarme = zeiten.map((min) => `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Diary Card ausfüllen\r\nTRIGGER;RELATED=START:PT${min - zeiten[0]}M\r\nEND:VALARM`).join('\r\n');
+  const alarme = zeiten.map((min) => `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Tageskarte ausfüllen\r\nTRIGGER;RELATED=START:PT${min - zeiten[0]}M\r\nEND:VALARM`).join('\r\n');
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DBT-Tagebuch//DE', 'BEGIN:VEVENT',
     `UID:dbt-tagebuch-erinnerung-${tag}@lokal`, `DTSTAMP:${tag}T000000`,
     `DTSTART:${tag}T${hm(zeiten[0])}`, `DTEND:${tag}T${hm(Math.min(ende, 23 * 60 + 59))}`,
-    'RRULE:FREQ=DAILY', 'SUMMARY:Diary Card ausfüllen', 'DESCRIPTION:DBT-Tagebuch öffnen und die heutige Karte ausfüllen.',
+    'RRULE:FREQ=DAILY', 'SUMMARY:Tageskarte ausfüllen', 'DESCRIPTION:DBT-Tagebuch öffnen und die heutige Karte ausfüllen.',
     'TRANSP:TRANSPARENT', alarme, 'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }

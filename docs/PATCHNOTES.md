@@ -2,6 +2,19 @@
 
 Neueste Version oben. Das Build-Skript legt den passenden Abschnitt als `Patchnotes.md` neben die APK.
 
+## v0.2.1 (01.12.2026)
+Funde der Persona-Tests im Emulator (Jonas, Thomas):
+- „♥ Hilfe“ hat am Handy einen festen Platz rechts in der unteren Leiste – verdeckt keine Inhalte mehr.
+- Fenster: das ♥ hat eine eigene Zeile oben und liegt nicht mehr über der Überschrift (z. B. „Skill üben“).
+- Verlauf: jedes Kästchen der Wochenkarte öffnet den Tag; Ja/Nein als ✓/–, Text als •, nichts ragt mehr über den Rand.
+- Frage auf „Heute“: versehentlicher Doppeltipp nimmt die Antwort nicht mehr zurück; Zurücknehmen zeigt „Zurückgenommen“.
+- Ketten: „Zurück/Weiter“ bleiben immer an derselben Stelle über der Leiste.
+- Schnell-Karte: Zurück-Taste auf Frage 1 speichert schon gewählte Antworten statt sie zu verwerfen.
+- ?-Hilfe: neu „Wörter kurz erklärt“ (Skill, Drang, Kette, Verletzlichkeitsfaktoren, TIPP, Diary Card, Ø …).
+- „?“ oben bleibt rund, auch bei großer Schrift. „Wieder als Entwurf öffnen“ heißt jetzt „Wieder bearbeiten“.
+- Krisenfenster „Mich beruhigen“: Notfall-Skills eingeklappt statt langer Textliste.
+- Texte: „Tageskarten“ statt „Diary Card“ in der App (im PDF bleibt der Fachbegriff für die Therapie).
+
 ## v0.2.0 (01.12.2026) – „Heute zuerst“
 Neues Grundgerüst nach zwei Design-Gutachten und drei Patienten-Meinungen:
 - Startseite „Heute“: oben eine Frage („Wie belastet fühlst du dich heute?“) mit großen Knöpfen 0–5. Ein Tipp wird sofort gespeichert („Danke – das reicht für heute“), nochmal tippen nimmt ihn zurück. Darunter Schnell-Karte und ganze Tageskarte.

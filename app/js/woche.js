@@ -169,7 +169,10 @@ async function frageSpeichern(kf, wert) {
   sauber.updatedAt = now;
   await db.putEntry(sauber);
   erinnerungenAktualisieren();
+  return sauber.values[kf.id] ?? null;
 }
+// Doppeltipp-Schutz: ein zweiter Tipp auf denselben Wert binnen 0,7 s nimmt ihn nicht gleich wieder zurück
+let letzterTipp = { wert: null, zeit: 0 };
 
 export async function renderWoche() {
   const start = E().wochenstart;
@@ -255,17 +258,20 @@ export async function renderVerlauf() {
     (f) => f.group || 'Allgemein',
   );
 
-  const zelle = (f, v) => {
-    if (!hasValue(v)) return '<td class="leer"></td>';
-    if (f.type === 'yesno') return `<td class="${v ? 'ja' : 'nein'}">${v ? 'Ja' : 'Nein'}</td>`;
+  // Jede Zelle öffnet ihren Tag (Persona-Test: Tipp auf eine Zelle tat nichts)
+  const td = (d, klasse, inhalt = '', extra = '') => (d > heute ? `<td class="${klasse}"${extra}>${inhalt}</td>`
+    : `<td class="${klasse} tippbar" data-act="open-day" data-date="${d}"${extra}>${inhalt}</td>`);
+  const zelle = (f, v, d) => {
+    if (!hasValue(v)) return td(d, 'leer');
+    if (f.type === 'yesno') return td(d, v ? 'ja' : 'nein', v ? '✓' : '–', ` aria-label="${v ? 'ja' : 'nein'}"`);
     if (f.type === 'scale') {
       const i = Math.max(0, Math.min(1, (v - f.min) / (f.max - f.min)));
-      return `<td class="skala" style="--i:${(i * 100).toFixed(0)}%">${String(v).replace('.', ',')}</td>`;
+      return td(d, 'skala', String(v).replace('.', ','), ` style="--i:${(i * 100).toFixed(0)}%"`);
     }
-    if (istMinuten(f)) return `<td class="zahl">${esc(dauerText(v))}</td>`;
-    if (f.type === 'number') return `<td class="zahl">${String(v).replace('.', ',')}</td>`;
+    if (istMinuten(f)) return td(d, 'zahl', esc(dauerText(v)));
+    if (f.type === 'number') return td(d, 'zahl', String(v).replace('.', ','));
     const text = f.type === 'meds' ? v.map((m) => m.name).join(', ') : [].concat(v).join(', ');
-    return `<td class="notiz" title="${esc(text)}">✎</td>`;
+    return td(d, 'notiz', '•', ` title="${esc(text)}" aria-label="Text: ${esc(text)}"`);
   };
 
   // Ein ruhiger Satz statt Bewertung: nur Durchschnitt dieser und der letzten Woche
@@ -293,13 +299,13 @@ export async function renderVerlauf() {
         <button type="button" data-act="open-day" data-date="${d}" ${d > heute ? 'disabled' : ''} aria-label="${WOCHENTAGE[wochentag(d)]} öffnen">${WT_KURZ[wochentag(d)]}<small>${d.slice(8)}.</small>${eintraege[i]?.status === 'abgeschlossen' ? '<i aria-label="abgeschlossen">✓</i>' : ''}</button></th>`).join('')}</tr></thead>
       ${gruppen.map(([g, fs]) => `<tbody class="kat-${kategorie(g)}">
         <tr class="gruppe"><th colspan="8" scope="colgroup">${esc(g)}</th></tr>
-        ${fs.map((f) => `<tr><th scope="row">${esc(f.name)}</th>${eintraege.map((e) => zelle(f, e?.values[f.id])).join('')}</tr>`).join('')}
+        ${fs.map((f) => `<tr><th scope="row">${esc(f.name)}</th>${eintraege.map((e, i) => zelle(f, e?.values[f.id], tage[i])).join('')}</tr>`).join('')}
       </tbody>`).join('')}
       <tbody><tr class="gruppe"><th colspan="8" scope="colgroup">Skills</th></tr>
-        <tr><th scope="row">Genutzte Skills</th>${eintraege.map((e) => { const n = Object.keys(e?.skills ?? {}).length; return n ? `<td class="zahl">${n}</td>` : '<td class="leer"></td>'; }).join('')}</tr>
+        <tr><th scope="row">Genutzte Skills</th>${eintraege.map((e, i) => { const n = Object.keys(e?.skills ?? {}).length; return n ? td(tage[i], 'zahl', n) : td(tage[i], 'leer'); }).join('')}</tr>
       </tbody>
     </table></div>
-    <p class="meta">Tag antippen = Karte öffnen. Je kräftiger die Farbe, desto höher der Wert. ✎ = Notiz vorhanden.</p>`;
+    <p class="meta">Ein Kästchen antippen öffnet die Karte dieses Tages. Je kräftiger die Farbe, desto höher der Wert. ✓ = ja, – = nein, • = Text eingetragen.</p>`;
 }
 
 aufKlick({
@@ -309,7 +315,12 @@ aufKlick({
   'w-wert': async (el) => {
     const kf = kennFeld();
     if (!kf) return;
-    await frageSpeichern(kf, Number(el.dataset.wert));
+    const wert = Number(el.dataset.wert);
+    const jetzt = Date.now();
+    if (letzterTipp.wert === wert && jetzt - letzterTipp.zeit < 700) return;
+    letzterTipp = { wert, zeit: jetzt };
+    const neu = await frageSpeichern(kf, wert);
+    if (neu === null) toast('Zurückgenommen – noch kein Wert für heute');
     return renderWoche();
   },
   'w-pdf': async (el) => {

@@ -141,8 +141,15 @@ export async function zeigeSchnellkarte(datum = todayISO()) {
     weiterBeschriften(b.dataset.sf);
   });
   box.querySelector('#sk-zurueck').onclick = () => gehe(i - 1);
-  // Zurück-Taste des Handys: einen Schritt zurück; auf der ersten Frage schließt sie das Fenster (Werte noch nicht gespeichert)
-  box.addEventListener('zurueck', (e) => { if (i > 0) { e.preventDefault(); gehe(i - 1); } });
+  // Zurück-Taste des Handys: einen Schritt zurück; auf der ersten Frage schließt sie das Fenster –
+  // schon gewählte Antworten werden dabei gespeichert statt still verworfen (Persona-Test)
+  const anfang = JSON.stringify(werte);
+  box.addEventListener('zurueck', (e) => {
+    e.preventDefault();
+    if (i > 0) return gehe(i - 1);
+    if (JSON.stringify(werte) !== anfang) return speichereSchnell(heute, stored, werte, nachtrag);
+    closeModal();
+  });
   box.querySelector('#sk-weiter').onclick = () => { if (Date.now() >= gesperrtBis) gehe(i + 1); };
   // Wischen (nur Zusatz zu den Knöpfen): deutlich waagerecht, mindestens 60 px
   const flaeche = box.querySelector('.sk-schritt');
@@ -263,7 +270,7 @@ export async function renderHeute() {
       </details>
       <div class="actions sticky">
         ${fertig
-          ? `<button type="button" class="ghost" data-act="status" data-wert="entwurf">Wieder als Entwurf öffnen</button><span class="meta">${icon('check', 16)} Karte abgeschlossen</span>`
+          ? `<button type="button" class="ghost" data-act="status" data-wert="entwurf">Wieder bearbeiten</button><span class="meta">${icon('check', 16)} Karte abgeschlossen</span>`
           : `<button type="button" class="primary" data-act="status" data-wert="abgeschlossen">${icon('check', 18)} Karte abschließen</button><span class="meta">Entwurf wird automatisch gespeichert</span>`}
       </div>
     </form>`;
@@ -279,7 +286,7 @@ aufKlick({
     state.entryDirty = true;
     await autoSpeichernJetzt();
     if (el.dataset.wert === 'abgeschlossen') rueckmeldung(state.entry.values);
-    else toast('Wieder als Entwurf geöffnet');
+    else toast('Karte wieder offen zum Bearbeiten');
     const y = window.scrollY;
     await renderHeute();
     window.scrollTo(0, y);

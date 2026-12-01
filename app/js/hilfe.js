@@ -83,14 +83,14 @@ const HILFE = {
   woche: ['Heute', 'Oben steht eine Frage. Ein Tipp reicht und wird sofort gespeichert; nochmal tippen nimmt ihn zurück.',
     'Mehr Zeit? Schnell-Karte (etwa 30 Sekunden) oder die ganze Tageskarte. Darunter deine Woche: Tag antippen öffnet ihn. Lücken sind okay.'],
   heute: ['Deine Tageskarte', 'Fülle aus, was heute wichtig war. Nichts ist Pflicht – „Offen“ heißt einfach: noch kein Wert.',
-    'Die Zahlen 0–5 bedeuten von „gar nicht“ bis „sehr stark“; bei Drängen und Skills steht ein Wort dabei. Mit − und + oder dem Balken stellst du den Wert ein.',
+    'Die Zahlen 0–5 bedeuten von „gar nicht“ bis „sehr stark“; bei Drängen und Skills steht ein Wort dabei. Tipp auf eine Zahl setzt den Wert, nochmal tippen macht ihn wieder leer.',
     'Bei „Dränge & Verhalten“ tippst du nur an, was heute da war. Bei Skills tippst du die genutzten an und wählst darunter, wie gut sie geholfen haben.',
     'Alles speichert sich von selbst. Wenig Zeit? Die Schnell-Karte auf der Startseite dauert etwa 30 Sekunden.'],
   ketten: ['Verhaltensketten', 'Eine Kette hilft zu verstehen, wie es zu einem Problemverhalten kam: Auslöser, Gedanken, Gefühle, Handlung, Folgen.',
     'Du musst nicht alles auf einmal ausfüllen. Besprich die Kette am besten in deiner nächsten Stunde.'],
   verlauf: ['Verlauf', 'Eine Woche wie auf der Papierkarte: Zeilen sind deine Felder, Spalten die Tage. Je kräftiger die Farbe, desto höher der Wert.',
-    'Mit den Pfeilen blätterst du zu früheren Wochen. Tag oben antippen öffnet die Karte. Oben: Bericht für die Therapie als PDF.'],
-  pdf: ['Bericht', 'Erstellt eine übersichtliche Diary Card für deine Therapiestunde. Wähle den Zeitraum und was hinein soll.',
+    'Mit den Pfeilen blätterst du zu früheren Wochen. Ein Kästchen oder den Tag oben antippen öffnet die Karte. Oben: Bericht für die Therapie als PDF.'],
+  pdf: ['Bericht', 'Fasst deine Tageskarten übersichtlich für die Therapiestunde zusammen (in der Therapie heißt das oft „Diary Card“). Wähle den Zeitraum und was hinein soll.',
     'Zeige den Bericht in der Stunde oder drucke ihn aus. Bitte nicht per Messenger, Mail oder Cloud verschicken – er enthält Gesundheitsdaten.'],
   mehr: ['Mehr', 'Hier findest du alles Weitere: Bericht, Karte anpassen, Skills, Einstellungen und Datenschutz.'],
   vorlage: ['Karte anpassen', 'Hier legst du fest, was auf deiner Tageskarte steht. Am einfachsten: oben eine fertige Zusammenstellung wählen.',
@@ -101,9 +101,29 @@ const HILFE = {
     'Wichtig: Deine Einträge gibt es nur auf diesem Gerät. Exportiere regelmäßig eine Sicherung, sonst sind sie bei Verlust des Handys weg.'],
   datenschutz: ['Datenschutz', 'Hier steht ehrlich, was die App speichert, wo es liegt und was sie nicht tut.'],
 };
+// Fachwörter in einfacher Sprache (Persona-Test: Einsteiger verstehen sie nicht)
+export const BEGRIFFE = [
+  ['Skill', 'Eine Fertigkeit aus der DBT, die dir hilft, mit schwierigen Gefühlen oder Situationen umzugehen – z. B. ruhig atmen.'],
+  ['Drang', 'Der starke Wunsch, etwas zu tun (z. B. dich zu verletzen) – auch wenn du es nicht tust.'],
+  ['Problemverhalten', 'Etwas, das du tust und das dir auf Dauer schadet, z. B. dich verletzen oder viel trinken.'],
+  ['Verhaltenskette (Kette)', 'Schritt für Schritt aufschreiben, wie es zu einem Problemverhalten kam. So siehst du, wo du beim nächsten Mal anders handeln kannst.'],
+  ['Auslösendes Ereignis', 'Was direkt vorher passiert ist und die Kette angestoßen hat.'],
+  ['Verletzlichkeitsfaktoren', 'Was dich an dem Tag empfindlicher gemacht hat, z. B. wenig Schlaf, Hunger, Schmerzen, Streit.'],
+  ['Dissoziation', 'Sich wie neben sich, abwesend oder „nicht richtig da“ fühlen.'],
+  ['Erdung (5-4-3-2-1)', 'Eine Übung, die dich über die Sinne ins Hier und Jetzt zurückholt.'],
+  ['TIPP', 'Skills für sehr hohe Anspannung, die über den Körper wirken, z. B. kaltes Wasser, Bewegung, langsames Atmen.'],
+  ['Notfallkoffer', 'Eine Sammlung von Dingen, die dir in einer Krise helfen, z. B. starke Gerüche, Kühlpack, Fotos.'],
+  ['Achtsamkeit, Stresstoleranz, Emotionsregulation, Zwischenmenschliche Fertigkeiten', 'Die vier Bereiche, in die die DBT-Skills eingeteilt sind.'],
+  ['Diary Card', 'So heißt die Tageskarte in der DBT-Therapie.'],
+  ['Ø', 'Durchschnitt.'],
+];
+export const begriffeHtml = () => `<details class="begriffe"><summary>Wörter kurz erklärt</summary>
+  <dl>${BEGRIFFE.map(([w, t]) => `<dt>${esc(w)}</dt><dd>${esc(t)}</dd>`).join('')}</dl></details>`;
+
 export function zeigeHilfe() {
   const [titel, ...absaetze] = HILFE[state.view] ?? HILFE.woche;
   openModal(`<h2>${esc(titel)}</h2>${absaetze.map((a) => `<p>${esc(a)}</p>`).join('')}
+    ${begriffeHtml()}
     <p class="meta">In einer Krise: ♥ Hilfe. Einführung wiederholen: Mehr → Einstellungen &amp; Daten.</p>
     <div class="actions"><button class="primary" data-modal-zu>Okay</button></div>`, { klasse: 'hilfe' });
 }

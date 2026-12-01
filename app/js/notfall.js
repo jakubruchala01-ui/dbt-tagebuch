@@ -60,7 +60,7 @@ export function zeigeNotfall({ gesperrt = false } = {}) {
     ${teil('gefahr', 'Ruf jetzt an', `<div class="notfallnummern"><a class="notruf" href="tel:112"><b>112</b><small>Notruf (Rettungsdienst)</small></a>${beratung}
       <a href="tel:116117"><b>116 117</b><small>Ärztlicher Bereitschaftsdienst</small></a></div>`)}
     ${teil('reden', 'Mit jemandem sprechen', `${kontakte.length ? `<div class="notfallnummern eigene">${kontakteHtmlKurz}</div><h3>Beratung rund um die Uhr</h3>` : ''}<div class="notfallnummern">${beratung}</div>`)}
-    ${teil('ruhe', 'Mich beruhigen', `${uebungenKompakt()}${notSkills.length ? `<h3>Meine Notfall-Skills</h3><ul class="notfallskills">${notSkills.map((s) => `<li><b>${esc(s.name)}</b>${s.description ? ` – ${esc(s.description)}` : ''}</li>`).join('')}</ul>` : ''}`)}
+    ${teil('ruhe', 'Mich beruhigen', `${uebungenKompakt()}${notSkills.length ? `<details class="notfallskills-auf"><summary>Meine Notfall-Skills (${notSkills.length})</summary><ul class="notfallskills">${notSkills.map((s) => `<li><b>${esc(s.name)}</b>${s.description ? ` – ${esc(s.description)}` : ''}</li>`).join('')}</ul></details>` : ''}`)}
     <a class="notruf-zeile" href="tel:112">${icon('herz', 16)} Notruf <b>112</b></a>
     <p class="meta">Eigene Kontakte und Notfallplan: Mehr → Einstellungen. Notfall-Skills: Mehr → Skills.</p>`, { klasse: 'notfall' });
   const zeige = (id) => {

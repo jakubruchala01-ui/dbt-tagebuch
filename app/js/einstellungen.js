@@ -20,7 +20,7 @@ export function renderMehr() {
     <span class="tagbadge">${icon(ic)}</span><span class="li-text"><b>${titel}</b><small>${text}</small></span><span class="pfeil">${icon('rechts')}</span></button>`;
   $main.innerHTML = `
     <p class="schutz-zeile">${icon('schloss', 18)}<span>Deine Einträge bleiben nur ${istNativ() ? 'auf diesem Handy' : 'in diesem Browser'}. PIN-Sperre ${E().pin ? 'an' : 'aus'}${istNativ() ? ` · Inhalt schützen ${E().inhaltSchuetzen !== false ? 'an' : 'aus'}` : ''}.</span></p>
-    ${punkt('pdf', 'pdf', 'Bericht für die Therapie', 'Diary Card als PDF zum Zeigen oder Ausdrucken')}
+    ${punkt('pdf', 'pdf', 'Bericht für die Therapie', 'deine Tageskarten als PDF zum Zeigen oder Ausdrucken')}
     ${punkt('vorlage', 'vorlage', 'Karte anpassen', `Was auf deiner Karte steht: Dränge, Felder, Kurzansicht · Version v${currentVersion(state.config).v}`)}
     ${punkt('skills', 'skills', 'Skills', 'DBT-Skills sammeln, eigene anlegen, ausblenden')}
     ${punkt('daten', 'einstellungen', 'Einstellungen &amp; Daten', `Aussehen (hell/dunkel, Farben), Therapietag (${WOCHENTAGE[E().wochenstart]}), PIN-Sperre ${E().pin ? 'an' : 'aus'}, Tonfall, Erinnerung, Notfallkontakte, Sicherung`)}

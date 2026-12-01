@@ -97,7 +97,10 @@ export const aktionen = {
   /** Wie frisch installiert: leere Daten, Einführung beim nächsten Start. */
   async zuruecksetzen(ohneFrage = false) {
     if (!ohneFrage && !(await frage('Alles löschen und wie frisch installiert starten?', { titel: 'Zurücksetzen', ja: 'Zurücksetzen' }))) return false;
-    await db.replaceAll(createInitialConfig(), [], []);
+    const c = createInitialConfig();
+    // Bildschirmschutz für Tests aus, sonst sind alle Bildschirmfotos schwarz (Fund Agent „Mira“, 01.12.2026)
+    c.einstellungen = { ...c.einstellungen, inhaltSchuetzen: false };
+    await db.replaceAll(c, [], []);
     try { localStorage.clear(); } catch {}
     neuStarten();
     return true;
